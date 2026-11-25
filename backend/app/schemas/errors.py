@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel
 
@@ -91,5 +92,36 @@ async def yolbars_error_handler(request: Request, exc: YolbarsError) -> ORJSONRe
     return ORJSONResponse(
         content=problem.model_dump(exclude_none=True),
         status_code=exc.status_code,
+        headers={"Content-Type": "application/problem+json"},
+    )
+
+
+async def validation_error_handler(request: Request, exc: RequestValidationError) -> ORJSONResponse:
+    problem = ProblemDetail(
+        type="https://yolbars.app/errors/validation",
+        title="Validation Error",
+        status=422,
+        detail="The request body or parameters failed validation schema.",
+        instance=str(request.url),
+        extensions={"errors": exc.errors()},
+    )
+    return ORJSONResponse(
+        content=problem.model_dump(exclude_none=True),
+        status_code=422,
+        headers={"Content-Type": "application/problem+json"},
+    )
+
+
+async def generic_exception_handler(request: Request, exc: Exception) -> ORJSONResponse:
+    problem = ProblemDetail(
+        type="about:blank",
+        title="Internal Server Error",
+        status=500,
+        detail="An unexpected internal server error occurred.",
+        instance=str(request.url),
+    )
+    return ORJSONResponse(
+        content=problem.model_dump(exclude_none=True),
+        status_code=500,
         headers={"Content-Type": "application/problem+json"},
     )

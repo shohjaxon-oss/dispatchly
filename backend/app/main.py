@@ -6,13 +6,25 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import ORJSONResponse
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
+from app.core.middleware import (
+    IdempotencyMiddleware,
+    RateLimitMiddleware,
+    RequestIdMiddleware,
+)
 from app.db.session import close_db, init_db
+from app.schemas.errors import (
+    YolbarsError,
+    generic_exception_handler,
+    validation_error_handler,
+    yolbars_error_handler,
+)
 
 logger = get_logger(__name__)
 
@@ -57,16 +69,24 @@ def create_app() -> FastAPI:
         debug=settings.debug and settings.environment == "development",
     )
 
-    # ── Middleware ────────────────────────────────────────────────────────────
+    # ── Exception handlers (RFC 9457 Problem Details) ─────────────────────────
+    app.add_exception_handler(YolbarsError, yolbars_error_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(Exception, generic_exception_handler)
+
+    # ── Middleware (order: outer to inner) ────────────────────────────────────
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["X-Request-Id", "X-Idempotency-Key"],
+        expose_headers=["X-Request-Id", "X-Idempotency-Key", "X-RateLimit-Remaining"],
     )
     app.add_middleware(GZipMiddleware, minimum_size=1024)
+    app.add_middleware(IdempotencyMiddleware)
+    app.add_middleware(RateLimitMiddleware)
+    app.add_middleware(RequestIdMiddleware)
 
     # ── Routers ───────────────────────────────────────────────────────────────
     from app.api.v1 import router as v1_router

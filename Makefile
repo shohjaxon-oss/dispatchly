@@ -38,7 +38,10 @@ backend-typecheck:
 backend-test:
 	cd backend && uv run pytest tests/unit/ -v --no-header --no-cov -p no:warnings
 
-backend-verify: backend-lint backend-typecheck backend-test
+backend-openapi:
+	cd backend && python scripts/export_openapi.py
+
+backend-verify: backend-lint backend-typecheck backend-test backend-openapi
 
 backend-run:
 	cd backend && uv run uvicorn app.main:app --reload
