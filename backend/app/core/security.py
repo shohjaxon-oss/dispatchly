@@ -7,6 +7,7 @@ import hmac
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
+import pyotp
 from jose import jwt
 from passlib.context import CryptContext
 
@@ -79,6 +80,27 @@ def decode_token(token: str) -> dict[str, Any]:
             algorithms=[settings.jwt_algorithm],
         ),
     )
+
+
+# ── TOTP MFA (RFC 6238) ───────────────────────────────────────────────────────
+
+def generate_totp_secret() -> str:
+    """Generate a random 32-character base32 secret."""
+    return pyotp.random_base32()
+
+
+def get_totp_uri(secret: str, email: str, issuer: str = "YOLBARS") -> str:
+    """Generate otpauth:// URI for authenticator QR code."""
+    totp = pyotp.TOTP(secret)
+    return totp.provisioning_uri(name=email, issuer_name=issuer)
+
+
+def verify_totp(secret: str, code: str) -> bool:
+    """Verify a 6-digit TOTP code with 1 time-step window."""
+    if not code or not code.isdigit() or len(code) != 6:
+        return False
+    totp = pyotp.TOTP(secret)
+    return bool(totp.verify(code, valid_window=1))
 
 
 # ── Audit chain hash ──────────────────────────────────────────────────────────

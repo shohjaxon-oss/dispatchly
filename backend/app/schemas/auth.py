@@ -41,6 +41,29 @@ class RefreshRequest(BaseModel):
     refresh_token: str
 
 
+class MfaEnrollResponse(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class MfaVerifyRequest(BaseModel):
+    totp_code: str = Field(min_length=6, max_length=6)
+
+
+class AcceptInviteRequest(BaseModel):
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(min_length=1, max_length=255)
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if not any(c.isupper() for c in v):
+            raise ValueError("Password must contain at least one uppercase letter")
+        if not any(c.isdigit() for c in v):
+            raise ValueError("Password must contain at least one digit")
+        return v
+
+
 class InviteRequest(BaseModel):
     email: EmailStr
     role: str = Field(default="dispatcher")

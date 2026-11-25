@@ -13,13 +13,18 @@ from app.core.security import (
     create_access_token,
     create_refresh_token,
     decode_token,
+    generate_totp_secret,
+    get_totp_uri,
     hash_password,
     verify_password,
+    verify_totp,
 )
 from app.models.auth import Membership, Organization, UserAccount
 from app.schemas.auth import (
+    AcceptInviteRequest,
     InviteRequest,
     LoginRequest,
+    MfaEnrollResponse,
     RegisterRequest,
     TokenResponse,
 )
@@ -88,10 +93,13 @@ class AuthService:
             raise ForbiddenError("Account is deactivated")
 
         # MFA check
+        mfa_level = 0
         if user.mfa_enabled:
             if not req.totp_code:
                 raise ForbiddenError("TOTP code required", mfa_required=True)
-            # TODO: verify TOTP via pyotp in 02.3
+            if not user.mfa_secret or not verify_totp(user.mfa_secret, req.totp_code):
+                raise UnauthorizedError("Invalid TOTP verification code")
+            mfa_level = 1
 
         # Get primary membership
         membership = await self.db.scalar(
@@ -107,7 +115,7 @@ class AuthService:
         if not org:
             raise NotFoundError("Organisation not found")
 
-        return self._issue_tokens(user, org, role=membership.role)
+        return self._issue_tokens(user, org, role=membership.role, mfa_level=mfa_level)
 
     # ── Refresh ───────────────────────────────────────────────────────────────
 
@@ -177,6 +185,64 @@ class AuthService:
         # TODO: send invitation email via outbox in 02.4
         return {"invitation_token": token, "email": req.email}
 
+    # ── MFA ───────────────────────────────────────────────────────────────────
+
+    async def enroll_mfa(self, user_id: uuid.UUID) -> MfaEnrollResponse:
+        user = await self.db.get(UserAccount, user_id)
+        if not user:
+            raise NotFoundError("User not found")
+
+        secret = generate_totp_secret()
+        user.mfa_secret = secret
+        await self.db.commit()
+
+        uri = get_totp_uri(secret, email=user.email)
+        return MfaEnrollResponse(secret=secret, otpauth_uri=uri)
+
+    async def verify_and_enable_mfa(self, user_id: uuid.UUID, code: str) -> bool:
+        user = await self.db.get(UserAccount, user_id)
+        if not user or not user.mfa_secret:
+            raise UnauthorizedError("MFA enrollment not initiated")
+
+        if not verify_totp(user.mfa_secret, code):
+            raise UnauthorizedError("Invalid TOTP verification code")
+
+        user.mfa_enabled = True
+        await self.db.commit()
+        return True
+
+    # ── Accept Invitation ─────────────────────────────────────────────────────
+
+    async def accept_invitation(self, token: str, req: AcceptInviteRequest) -> TokenResponse:
+        membership = await self.db.scalar(
+            select(Membership).where(Membership.invitation_token == token)
+        )
+        if not membership:
+            raise NotFoundError("Invalid or expired invitation token")
+
+        if membership.invitation_accepted:
+            raise ConflictError("Invitation has already been accepted")
+
+        user = await self.db.get(UserAccount, membership.user_id)
+        if not user:
+            raise NotFoundError("User account not found")
+
+        # Set user password and full name if not yet set
+        if not user.hashed_password:
+            user.hashed_password = hash_password(req.password)
+        if req.full_name:
+            user.full_name = req.full_name
+
+        membership.invitation_accepted = True
+        membership.invitation_token = None
+        await self.db.commit()
+
+        org = await self.db.get(Organization, membership.organization_id)
+        if not org:
+            raise NotFoundError("Organisation not found")
+
+        return self._issue_tokens(user, org, role=membership.role)
+
     # ── Helpers ───────────────────────────────────────────────────────────────
 
     def _issue_tokens(
@@ -185,6 +251,7 @@ class AuthService:
         org: Organization,
         *,
         role: str = "dispatcher",
+        mfa_level: int = 0,
     ) -> TokenResponse:
         from app.core.config import get_settings
 
@@ -193,6 +260,7 @@ class AuthService:
             str(user.id),
             org_id=str(org.id),
             role=role,
+            mfa_level=mfa_level,
             extra={"email": user.email},
         )
         refresh = create_refresh_token(str(user.id), org_id=str(org.id))

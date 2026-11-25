@@ -10,8 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import CurrentUser, get_current_user, require_role
 from app.db.session import get_session
 from app.schemas.auth import (
+    AcceptInviteRequest,
     InviteRequest,
     LoginRequest,
+    MfaEnrollResponse,
+    MfaVerifyRequest,
     RefreshRequest,
     RegisterRequest,
     TokenResponse,
@@ -75,3 +78,33 @@ async def invite_member(
 ) -> dict[str, str]:
     """Invite a user to the current organisation."""
     return await svc.invite_member(body, user.org_id, user.role)
+
+
+@router.post("/invitations/{token}/accept", response_model=TokenResponse)
+async def accept_invitation(
+    token: str,
+    body: AcceptInviteRequest,
+    svc: Annotated[AuthService, Depends(_svc)],
+) -> TokenResponse:
+    """Accept an invitation to join an organisation."""
+    return await svc.accept_invitation(token, body)
+
+
+@router.post("/mfa/enroll", response_model=MfaEnrollResponse)
+async def enroll_mfa(
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    svc: Annotated[AuthService, Depends(_svc)],
+) -> MfaEnrollResponse:
+    """Generate a TOTP secret and QR code URI for the current user."""
+    return await svc.enroll_mfa(user.user_id)
+
+
+@router.post("/mfa/verify", status_code=200)
+async def verify_mfa(
+    body: MfaVerifyRequest,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    svc: Annotated[AuthService, Depends(_svc)],
+) -> dict[str, bool]:
+    """Verify a TOTP code and enable MFA on the user account."""
+    success = await svc.verify_and_enable_mfa(user.user_id, body.totp_code)
+    return {"mfa_enabled": success}
