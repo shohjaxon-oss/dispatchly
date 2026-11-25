@@ -25,6 +25,22 @@ PROTECTED_PATHS = {
     "/v1/auth/invite",
     "/v1/auth/mfa/enroll",
     "/v1/auth/mfa/verify",
+    "/v1/carriers",
+    "/v1/carriers/{id}",
+    "/v1/drivers",
+    "/v1/drivers/{id}",
+    "/v1/equipment",
+    "/v1/equipment/{id}",
+    "/v1/brokers",
+    "/v1/brokers/{id}",
+    "/v1/brokers/{id}/contacts",
+    "/v1/loads",
+    "/v1/loads/{id}",
+    "/v1/loads/{id}/stops",
+    "/v1/loads/{id}/rates",
+    "/v1/loads/{id}/assign",
+    "/v1/loads/{id}/transition",
+    "/v1/dashboard/summary",
 }
 
 
