@@ -29,3 +29,9 @@ claims:
   - id: CLAIM-BACKEND-RFC9457
     claim: "Platform exceptions and validation errors format as RFC 9457 application/problem+json"
     test: "backend/tests/unit/test_platform.py"
+  - id: CLAIM-DOMAIN-STATE-MACHINE
+    claim: "Pure state machine validates forward transitions, transition guards, and supervisor-only reverse transitions"
+    test: "backend/tests/unit/test_state_machine.py"
+  - id: CLAIM-DOMAIN-SERVICES-CRUD
+    claim: "Domain services enforce composite tenant isolation, multi-stop routing rules, and optimistic locking"
+    test: "backend/tests/unit/test_domain_services.py"
