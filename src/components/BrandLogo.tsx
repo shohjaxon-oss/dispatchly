@@ -2,14 +2,19 @@ interface Props {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   collapsed?: boolean;
+  showText?: boolean;
 }
 
-export function NumeoLogo({ className = '', size = 'md', collapsed = false }: Props) {
+export function BrandLogo({
+  className = '',
+  size = 'md',
+  collapsed = false,
+  showText = true,
+}: Props) {
   const iconSize = size === 'sm' ? 22 : size === 'lg' ? 32 : 26;
 
   return (
     <div className={`flex items-center gap-2 select-none ${className}`}>
-      {/* Numeo Icon: stylized 'n' with dot */}
       <svg
         width={iconSize}
         height={iconSize}
@@ -17,23 +22,25 @@ export function NumeoLogo({ className = '', size = 'md', collapsed = false }: Pr
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="shrink-0"
+        aria-hidden="true"
       >
+        <rect x="3" y="3" width="26" height="26" rx="7" fill="#1D68FE" />
         <path
-          d="M8 24V14.5C8 10.91 10.91 8 14.5 8C18.09 8 21 10.91 21 14.5V24"
-          stroke="#1D68FE"
-          strokeWidth="4"
+          d="M10 10L16 17.5L22 10M16 17.5V23"
+          stroke="#FFFFFF"
+          strokeWidth="2.8"
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <circle cx="25" cy="7" r="2.5" fill="#1D68FE" />
       </svg>
 
-      {!collapsed && (
+      {!collapsed && showText && (
         <span
-          className={`font-semibold tracking-tight text-slate-900 ${
-            size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-2xl' : 'text-xl'
+          className={`font-bold tracking-tight text-slate-900 dark:text-white ${
+            size === 'sm' ? 'text-base' : size === 'lg' ? 'text-xl' : 'text-lg'
           }`}
         >
-          numeo
+          YOLBARS
         </span>
       )}
     </div>

@@ -123,13 +123,6 @@ export function BrokerLogo({ name, size = 'sm', className = '', showName = true 
         </span>
       );
     }
-    if (key.includes('numeo')) {
-      return (
-        <span className={`${iconSize} rounded-full bg-[#1D68FE] text-white font-bold text-[9px] flex items-center justify-center`}>
-          n
-        </span>
-      );
-    }
 
     return (
       <span className={`${iconSize} rounded-full bg-slate-800 text-white font-bold text-[8px] flex items-center justify-center`}>

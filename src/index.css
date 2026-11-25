@@ -62,7 +62,7 @@ input, select, textarea, canvas, svg, polyline, path, .leaflet-tile {
 }
 
 /* Smooth modal backdrop and card entrance */
-@keyframes numeoFadeIn {
+@keyframes panelFadeIn {
   from {
     opacity: 0;
     transform: scale(0.97) translateY(4px);
@@ -73,8 +73,8 @@ input, select, textarea, canvas, svg, polyline, path, .leaflet-tile {
   }
 }
 
-.animate-numeo-in {
-  animation: numeoFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-panel-in {
+  animation: panelFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes slideInRight {

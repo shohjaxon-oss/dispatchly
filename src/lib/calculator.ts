@@ -1,116 +1,89 @@
 import type { Load } from './types';
 
 export interface ProfitBreakdown {
-  loadedMiles: number;
+  loadedMiles: number | null;
   deadheadMiles: number;
-  totalMiles: number;
-  rateUsd: number;
-  grossRpm: number;
-  dieselPricePerGal: number;
-  truckMpg: number;
-  fuelGallons: number;
-  estFuelCost: number;
-  estTollsCost: number;
-  totalVariableCost: number;
-  netProfit: number;
-  netRpm: number;
-  historicalLaneAvgRpm: number;
-  historicalLaneAvgTotal: number;
-  rateVsHistoricalPct: number;
-  recommendation: 'strong_profit' | 'fair_market' | 'low_rate';
-  recommendedCounterOffer: number;
-  profitMarginPct: number;
+  totalMiles: number | null;
+  rateUsd: number | null;
+  grossRpm: number | null;
+  dieselPricePerGal: number | null;
+  truckMpg: number | null;
+  fuelGallons: number | null;
+  estFuelCost: number | null;
+  estTollsCost: number | null;
+  totalVariableCost: number | null;
+  netProfit: number | null;
+  netRpm: number | null;
+  historicalLaneAvgRpm: number | null;
+  historicalLaneAvgTotal: number | null;
+  rateVsHistoricalPct: number | null;
+  recommendation: 'strong_profit' | 'fair_market' | 'low_rate' | 'insufficient_data';
+  recommendedCounterOffer: number | null;
+  profitMarginPct: number | null;
 }
 
-// Typical US diesel price and truck consumption
-export const DIESEL_PRICE_PER_GAL = 3.85;
-export const TRUCK_MPG = 6.5;
-
-// Approximate historical market rates for common lanes ($/mile)
-const HISTORICAL_LANE_RATES: Record<string, number> = {
-  'IL-TX': 2.58,
-  'TX-IL': 2.25,
-  'GA-FL': 2.75,
-  'FL-GA': 1.85, // notorious outbound Florida backhaul
-  'CA-AZ': 2.95,
-  'AZ-CA': 2.10,
-  'OH-PA': 3.10,
-  'PA-OH': 2.65,
-  'NC-NJ': 2.85,
-  'NJ-NC': 2.40,
-  'MO-TN': 2.70,
-  'TN-MO': 2.50,
-};
-
-export function getHistoricalLaneRpm(originState: string, destState: string): number {
-  const key = `${originState.toUpperCase()}-${destState.toUpperCase()}`;
-  return HISTORICAL_LANE_RATES[key] || 2.45;
-}
-
+/**
+ * Computes profit breakdown strictly from explicit inputs.
+ * Missing inputs return null rather than fabricated lane rates or default fuel prices.
+ */
 export function calculateProfit(
   load: Partial<Load>,
   deadheadOverride?: number,
-  dieselPrice: number = DIESEL_PRICE_PER_GAL,
-  mpg: number = TRUCK_MPG,
+  dieselPrice?: number,
+  mpg?: number,
 ): ProfitBreakdown {
-  const loadedMiles = load.miles || 500;
-  const deadheadMiles = deadheadOverride ?? load.deadhead_mi ?? 45;
-  const totalMiles = loadedMiles + deadheadMiles;
-  const rateUsd = load.rate_usd || 0;
+  const loadedMiles = typeof load.miles === 'number' && load.miles > 0 ? load.miles : null;
+  const deadheadMiles = Math.max(0, deadheadOverride ?? load.deadhead_mi ?? 0);
+  const totalMiles = loadedMiles !== null ? loadedMiles + deadheadMiles : null;
+  const rateUsd = typeof load.rate_usd === 'number' && load.rate_usd >= 0 ? load.rate_usd : null;
 
-  const grossRpm = loadedMiles > 0 ? rateUsd / loadedMiles : 0;
-  const fuelGallons = totalMiles / mpg;
-  const estFuelCost = Math.round(fuelGallons * dieselPrice);
+  const grossRpm =
+    rateUsd !== null && loadedMiles !== null && loadedMiles > 0
+      ? parseFloat((rateUsd / loadedMiles).toFixed(2))
+      : null;
 
-  // Estimate tolls: roughly $0.05/mile average across US interstate system
-  const estTollsCost = Math.round(loadedMiles * 0.05);
-  const totalVariableCost = estFuelCost + estTollsCost;
-  const netProfit = rateUsd - totalVariableCost;
-  const netRpm = totalMiles > 0 ? netProfit / totalMiles : 0;
+  const validDiesel = typeof dieselPrice === 'number' && dieselPrice > 0 ? dieselPrice : null;
+  const validMpg = typeof mpg === 'number' && mpg > 0 ? mpg : null;
 
-  const historicalLaneAvgRpm = getHistoricalLaneRpm(load.origin_state || '', load.destination_state || '');
-  const historicalLaneAvgTotal = Math.round(loadedMiles * historicalLaneAvgRpm);
+  const fuelGallons =
+    totalMiles !== null && validMpg !== null ? Math.round(totalMiles / validMpg) : null;
+  const estFuelCost =
+    totalMiles !== null && validMpg !== null && validDiesel !== null
+      ? Math.round((totalMiles / validMpg) * validDiesel)
+      : null;
 
-  const rateVsHistoricalPct = historicalLaneAvgTotal > 0
-    ? Math.round(((rateUsd - historicalLaneAvgTotal) / historicalLaneAvgTotal) * 100)
-    : 0;
-
-  let recommendation: 'strong_profit' | 'fair_market' | 'low_rate' = 'fair_market';
-  let recommendedCounterOffer = rateUsd;
-
-  if (rateVsHistoricalPct >= 6) {
-    recommendation = 'strong_profit';
-    recommendedCounterOffer = rateUsd;
-  } else if (rateVsHistoricalPct < -4) {
-    recommendation = 'low_rate';
-    // Recommend at least historic average + 5% negotiation cushion
-    recommendedCounterOffer = Math.ceil((historicalLaneAvgTotal * 1.06) / 25) * 25;
-  } else {
-    recommendation = 'fair_market';
-    recommendedCounterOffer = Math.ceil((rateUsd + 150) / 25) * 25;
-  }
-
-  const profitMarginPct = rateUsd > 0 ? Math.round((netProfit / rateUsd) * 100) : 0;
+  const estTollsCost = null;
+  const totalVariableCost = estFuelCost;
+  const netProfit =
+    rateUsd !== null && totalVariableCost !== null ? rateUsd - totalVariableCost : null;
+  const netRpm =
+    netProfit !== null && totalMiles !== null && totalMiles > 0
+      ? parseFloat((netProfit / totalMiles).toFixed(2))
+      : null;
+  const profitMarginPct =
+    netProfit !== null && rateUsd !== null && rateUsd > 0
+      ? Math.round((netProfit / rateUsd) * 100)
+      : null;
 
   return {
     loadedMiles,
     deadheadMiles,
     totalMiles,
     rateUsd,
-    grossRpm: parseFloat(grossRpm.toFixed(2)),
-    dieselPricePerGal: dieselPrice,
-    truckMpg: mpg,
-    fuelGallons: Math.round(fuelGallons),
+    grossRpm,
+    dieselPricePerGal: validDiesel,
+    truckMpg: validMpg,
+    fuelGallons,
     estFuelCost,
     estTollsCost,
     totalVariableCost,
     netProfit,
-    netRpm: parseFloat(netRpm.toFixed(2)),
-    historicalLaneAvgRpm,
-    historicalLaneAvgTotal,
-    rateVsHistoricalPct,
-    recommendation,
-    recommendedCounterOffer,
+    netRpm,
+    historicalLaneAvgRpm: null,
+    historicalLaneAvgTotal: null,
+    rateVsHistoricalPct: null,
+    recommendation: 'insufficient_data',
+    recommendedCounterOffer: null,
     profitMarginPct,
   };
 }

@@ -10,7 +10,7 @@ export function DownloadsModal({ isOpen, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 select-none">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-numeo-in">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-panel-in">
         {/* Header */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
@@ -25,7 +25,7 @@ export function DownloadsModal({ isOpen, onClose }: Props) {
           </button>
         </div>
 
-        {/* Body matching Image 4 */}
+        {/* Empty State */}
         <div className="p-12 flex flex-col items-center justify-center text-center space-y-3">
           <div className="w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500">
             <FolderDown size={28} className="stroke-[1.5]" />

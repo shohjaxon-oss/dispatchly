@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Send,
-  Truck,
-  FileCheck,
-  Check,
-  Copy,
-  UserCheck,
-} from 'lucide-react';
+import { Send, Truck, FileCheck, Check, Copy, UserCheck } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import type { Driver, LoadWithRefs } from '../lib/types';
 import { lane, money, statusBadgeClasses } from '../lib/format';
@@ -37,60 +30,55 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
 
   const driver = load.driver;
 
-  const handleDriverAction = async (actionText: string, docUrl?: string) => {
+  const handleDriverAction = async (actionText: string) => {
     if (!driver) return;
-    await dataService.recordDriverEvent(load.id, actionText, driver.name, docUrl);
+    await dataService.recordDriverEvent(load.id, actionText, driver.name);
   };
 
   const handleSendCustomNote = async () => {
     if (!customMsg.trim() || !driver) return;
-    await dataService.recordDriverEvent(load.id, `Dispetcher xabari: "${customMsg}"`, 'Dispetcher');
+    await dataService.recordDriverEvent(load.id, `Dispatcher note: "${customMsg}"`, 'Dispatcher');
     setCustomMsg('');
   };
 
   const copyBrokerCheckCall = () => {
     if (!load.broker_check_call_draft) return;
-    navigator.clipboard.writeText(load.broker_check_call_draft);
+    navigator.clipboard?.writeText(load.broker_check_call_draft);
     setCopiedCheckCall(true);
-    setTimeout(() => setCopiedCheckCall(false), 2000);
   };
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-y-auto rounded-lg border border-line bg-surface-card p-4 text-ink">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-line pb-2.5">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink">
           <Truck size={14} />
           {t.driverPanel}
         </div>
-        <span className="font-normal text-xs text-muted">{load.carrier?.mc_number ?? 'MC-1192834'}</span>
+        <span className="font-normal text-xs text-muted">{load.carrier?.mc_number ?? 'MC unknown'}</span>
       </div>
 
-      {/* Carrier & Unit Info */}
       <div className="rounded border border-line bg-surface p-3 text-xs">
-        <div className="font-medium text-ink">{load.carrier?.name ?? 'Silk Road Freight LLC'}</div>
+        <div className="font-medium text-ink">{load.carrier?.name ?? 'Carrier unassigned'}</div>
         <div className="mt-0.5 text-muted">{lane(load)}</div>
       </div>
 
-      {/* Driver Card or Assignment Selector */}
       {driver ? (
         <div className="space-y-3 rounded border border-line bg-surface p-3.5 text-xs">
           <div className="flex items-start justify-between">
             <div>
               <div className="font-bold text-ink">{driver.name}</div>
               <div className="mt-0.5 text-muted">
-                {driver.assigned_unit || 'Unit 14 (Dry van)'} · {driver.current_location || 'Chicago, IL'}
+                {driver.assigned_unit || 'Unit unassigned'} · {driver.current_location || 'Location unknown'}
               </div>
             </div>
-            <div className="flex items-center gap-1 rounded border border-line bg-surface-card px-2 py-1 text-[11px] font-normal">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-ink" />
-              Telegram: <strong className="text-ink">{driver.telegram_id}</strong>
+            <div className="flex items-center gap-1 rounded border border-line bg-surface-card px-2 py-1 text-[11px]">
+              Telegram: <strong className="text-ink">{driver.telegram_id || 'Unlinked'}</strong>
             </div>
           </div>
 
           <div className="flex items-center justify-between border-t border-line pt-2 text-[11px]">
-            <span className="text-muted">Telefon:</span>
-            <span className="font-normal text-ink">{driver.phone || '+1 (312) 555-1029'}</span>
+            <span className="text-muted">Phone:</span>
+            <span className="font-normal text-ink">{driver.phone || '—'}</span>
           </div>
         </div>
       ) : (
@@ -102,10 +90,10 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
               onChange={(e) => setSelectedDriverId(e.target.value)}
               className="flex-1 rounded border border-line bg-surface px-2.5 py-2.5 text-xs text-ink outline-none"
             >
-              <option value="">Haydovchini tanlang...</option>
+              <option value="">Select driver...</option>
               {drivers.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name} ({d.assigned_unit || 'Unit'}) - {d.current_location || 'Free'}
+                  {d.name} ({d.assigned_unit || 'Unit'})
                 </option>
               ))}
             </select>
@@ -123,7 +111,6 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
         </div>
       )}
 
-      {/* Driver Telegram Simulator Controls */}
       {driver && (
         <div className="rounded border border-line bg-surface p-3.5">
           <div className="mb-2 flex items-center justify-between border-b border-line pb-2">
@@ -151,57 +138,22 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
               onClick={() => handleDriverAction(driverLang === 'uz' ? 'Qabul qildim' : 'Принял груз')}
               className="rounded border border-line bg-surface-card px-2 py-2.5 font-medium text-ink transition-colors hover:bg-surface-hover"
             >
-              ✔ {t.driverAccepted}
+              {t.driverAccepted}
             </button>
             <button
-              onClick={() =>
-                handleDriverAction(
-                  driverLang === 'uz' ? 'Yuklab oldim (BOL rasm yuklandi)' : 'Загрузился (BOL прикреплен)',
-                  'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80',
-                )
-              }
-              className="rounded border border-line bg-surface-card px-2 py-2.5 font-medium text-ink transition-colors hover:bg-surface-hover"
-            >
-              📦 {t.driverLoaded}
-            </button>
-            <button
-              onClick={() => handleDriverAction(driverLang === 'uz' ? 'Yo\'ldaman (I-10 East)' : 'В пути (I-10 East)')}
-              className="rounded border border-line bg-surface-card px-2 py-2.5 font-medium text-ink transition-colors hover:bg-surface-hover"
-            >
-              🚛 {t.driverInTransit}
-            </button>
-            <button
-              onClick={() => handleDriverAction(driverLang === 'uz' ? 'Yetib keldim (Dallas ombor)' : 'Прибыл на выгрузку')}
-              className="rounded border border-line bg-surface-card px-2 py-2.5 font-medium text-ink transition-colors hover:bg-surface-hover"
-            >
-              📍 {t.driverArrived}
-            </button>
-            <button
-              onClick={() =>
-                handleDriverAction(
-                  driverLang === 'uz' ? 'Tushirildi (POD imzolandi)' : 'Выгрузился (POD подписан)',
-                  'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80',
-                )
-              }
-              className="rounded border border-line bg-surface-card px-2 py-2.5 font-medium text-ink transition-colors hover:bg-surface-hover"
-            >
-              🏁 {t.driverDelivered}
-            </button>
-            <button
-              onClick={() => handleDriverAction(driverLang === 'uz' ? 'Muammo: Ombor kutish (Detention)' : 'Проблема: Задержка на погрузке')}
+              onClick={() => handleDriverAction(driverLang === 'uz' ? 'Muammo' : 'Проблема')}
               className="rounded border border-line-dark bg-surface-card px-2 py-2.5 font-bold text-ink transition-colors hover:bg-surface-hover"
             >
-              ⚠ {t.driverIssue}
+              {t.driverIssue}
             </button>
           </div>
 
-          {/* Quick Message Input from Dispatcher */}
           <div className="mt-3 flex gap-1.5">
             <input
               type="text"
               value={customMsg}
               onChange={(e) => setCustomMsg(e.target.value)}
-              placeholder="Haydovchiga tezkor xabar..."
+              placeholder="Note to driver..."
               className="flex-1 rounded border border-line bg-surface-card px-2.5 py-2.5 text-xs text-ink outline-none"
             />
             <button
@@ -215,7 +167,6 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
         </div>
       )}
 
-      {/* Auto-Synthesized Broker Check-Call Draft */}
       {load.broker_check_call_draft && (
         <div className="rounded border border-line bg-surface p-3.5 text-xs">
           <div className="mb-2 flex items-center justify-between">
@@ -234,10 +185,9 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
         </div>
       )}
 
-      {/* Document Proof Section (BOL / POD) */}
       {(load.bol_document_url || load.pod_document_url) && (
         <div className="rounded border border-line bg-surface p-3 text-xs">
-          <span className="font-bold uppercase tracking-wide text-muted">Yuk Hujjatlari</span>
+          <span className="font-bold uppercase tracking-wide text-muted">Documents</span>
           <div className="mt-2 flex gap-2">
             {load.bol_document_url && (
               <button
@@ -245,7 +195,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                 className="flex items-center gap-1.5 rounded border border-line bg-surface-card px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
               >
                 <FileCheck size={13} />
-                BOL Hujjati
+                BOL
               </button>
             )}
             {load.pod_document_url && (
@@ -254,18 +204,17 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                 className="flex items-center gap-1.5 rounded border border-line bg-surface-card px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
               >
                 <FileCheck size={13} />
-                POD Hujjati
+                POD
               </button>
             )}
           </div>
         </div>
       )}
 
-      {/* Bottom Status Summary */}
       <div className="mt-auto space-y-2 border-t border-line pt-3 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-muted">{t.lastStatus}</span>
-          <span className="font-medium text-ink">{load.last_driver_event_time || '10 min ago'}</span>
+          <span className="font-medium text-ink">{load.last_driver_event_time || '—'}</span>
         </div>
         <div className={`rounded px-2.5 py-2 text-center text-xs ${statusBadgeClasses(load.status)}`}>
           {t.status[load.status]}
@@ -276,7 +225,6 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
         </div>
       </div>
 
-      {/* Document Modal */}
       {viewingDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
           <div className="max-w-md rounded-lg border border-line bg-surface-card p-4 text-ink">
@@ -291,11 +239,6 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                 {t.close}
               </button>
             </div>
-            <img
-              src={viewingDoc === 'bol' ? load.bol_document_url! : load.pod_document_url!}
-              alt="Document"
-              className="max-h-80 w-full rounded border border-line object-cover"
-            />
           </div>
         </div>
       )}

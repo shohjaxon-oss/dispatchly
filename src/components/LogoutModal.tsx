@@ -11,13 +11,13 @@ export function LogoutModal({ isOpen, onClose, onConfirm }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 select-none">
-      <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-numeo-in">
+      <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-panel-in">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center shrink-0">
             <LogOut size={18} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Sign out of Numeo Spot?</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Sign out of YOLBARS?</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Are you sure you want to end your active dispatch session?
             </p>

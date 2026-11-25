@@ -23,7 +23,7 @@ interface Props {
 interface DispatcherStat {
   name: string;
   loads: number;
-  avgReply: number;
+  avgReply: number | null;
   approved: number;
   edited: number;
   slow: boolean;
@@ -33,21 +33,20 @@ interface DispatcherStat {
 function computeStats(loads: LoadWithRefs[]): DispatcherStat[] {
   const byName = new Map<string, LoadWithRefs[]>();
   for (const l of loads) {
-    const key = l.dispatcher_name || 'Sardor';
+    const key = l.dispatcher_name || 'Unassigned';
     if (!byName.has(key)) byName.set(key, []);
     byName.get(key)!.push(l);
   }
   return Array.from(byName.entries()).map(([name, ls]) => {
-    const avgReply = Math.round(3 + (name.length % 4) * 2.5);
     const edited = ls.filter((l) => l.needs_review).length;
     const approved = ls.length - edited;
     return {
       name,
       loads: ls.length,
-      avgReply,
+      avgReply: null,
       approved,
       edited,
-      slow: avgReply > 8,
+      slow: false,
       heavyEdit: ls.length > 0 && edited / ls.length > 0.4,
     };
   });
@@ -88,30 +87,22 @@ export function SupervisorPanel({
   ];
 
   const generateReportText = () => {
-    return `=== LGS DISPATCH — SMENA OPERATSION HISOBOTI ===
-Sana: ${new Date().toLocaleDateString('uz-UZ')} · Smena: 17:00–03:00 (EST)
-Tashkilot: Leaders Logistics BPO (Tashkent)
+    return `=== YOLBARS — SHIFT OPERATIONS REPORT ===
+Date: ${new Date().toISOString().slice(0, 10)} · Shift: 17:00–03:00 (EST)
 
-1. UMUMIY KO'RSATKICHLAR:
-- Faol yuklar: ${active} ta
-- Jami kutilayotgan daromad: $${totalRevenue.toLocaleString()}
-- Jami masofa: ${totalMiles.toLocaleString()} mil
-- O'rtacha stavka (Gross RPM): $${avgRpm}/mil
-- Kechikkan / Muammoli: ${problem} ta
-- Javobsiz xabarlar (>30 daq): ${unanswered} ta
-- Shubhali/Qizil brokerlar aniqlangan: ${redBroker} ta
+1. SUMMARY:
+- Active loads: ${active}
+- Total rate volume: $${totalRevenue.toLocaleString()}
+- Total miles: ${totalMiles.toLocaleString()} mi
+- Avg gross RPM: $${avgRpm}/mi
+- Delayed / problem: ${problem}
+- Unanswered: ${unanswered}
+- High-risk brokers flagged: ${redBroker}
 
-2. DISPETCHERLAR MAHSULDORLIGI:
-${stats.map((s) => `• ${s.name}: ${s.loads} yuk · O'rt. javob: ${s.avgReply} daq · AI qabul: ${Math.round((s.approved / (s.approved + s.edited || 1)) * 100)}%${s.slow ? ' [DIQQAT: Javob sekin]' : ''}`).join('\n')}
+2. DISPATCHERS:
+${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !== null ? `${s.avgReply} min` : 'unknown'}`).join('\n')}
 
-3. MIJOZ TASHUVCHILAR BO'YICHA:
-${carriers.map((c) => {
-      const cLoads = loads.filter((l) => l.carrier_client_id === c.id);
-      const cRev = cLoads.reduce((acc, l) => acc + (l.rate_usd || 0), 0);
-      return `• ${c.name} (${c.mc_number}): ${cLoads.length} yuk · $${cRev.toLocaleString()}`;
-    }).join('\n')}
-
-=== HISOBOT YAKUNLANDI ===`;
+=== END OF REPORT ===`;
   };
 
   const handleDownloadReport = () => {
@@ -226,7 +217,7 @@ ${carriers.map((c) => {
                   <td className="px-4 py-2.5 font-bold text-ink">{s.name}</td>
                   <td className="px-4 py-2.5 font-normal text-text-2">{s.loads}</td>
                   <td className="px-4 py-2.5 font-normal text-text-2">
-                    {s.avgReply} {t.min}
+                    {s.avgReply !== null ? `${s.avgReply} ${t.min}` : '—'}
                   </td>
                   <td className="px-4 py-2.5 font-normal text-text-2">
                     {s.approved > 0 ? `${Math.round((s.approved / (s.approved + s.edited || 1)) * 100)}%` : '0%'} tasdiq /{' '}

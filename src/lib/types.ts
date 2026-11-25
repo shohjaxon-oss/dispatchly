@@ -48,7 +48,7 @@ export interface Broker {
   phone?: string;
   risk_flag: RiskFlag;
   risk_note: string | null;
-  safety_rating?: 'Satisfactory' | 'Conditional' | 'Unsatisfactory';
+  safety_rating?: 'Satisfactory' | 'Conditional' | 'Unsatisfactory' | 'None' | 'Unknown';
   bond_amount?: number;
   bond_active?: boolean;
   fraud_warning?: string | null;

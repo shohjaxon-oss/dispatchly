@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        numeo: {
+        brand: {
           blue: '#1D68FE',
           'blue-hover': '#1554D1',
           'blue-light': '#EBF3FF',
