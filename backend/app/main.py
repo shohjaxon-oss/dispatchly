@@ -1,0 +1,79 @@
+"""FastAPI application factory with lifespan hooks."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import ORJSONResponse
+
+from app.core.config import get_settings
+from app.core.logging import configure_logging, get_logger
+from app.db.session import close_db, init_db
+
+logger = get_logger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Startup and shutdown lifecycle hooks."""
+    settings = get_settings()
+    configure_logging(
+        log_level=settings.log_level,
+        json_logs=(settings.environment != "development"),
+    )
+    logger.info(
+        "starting",
+        env=settings.environment,
+        api_prefix=settings.api_prefix,
+    )
+
+    await init_db()
+    logger.info("database pool ready")
+
+    yield
+
+    logger.info("shutting down")
+    await close_db()
+
+
+def create_app() -> FastAPI:
+    """Create and configure the FastAPI application."""
+    settings = get_settings()
+
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.1.0",
+        description="YOLBARS Dispatch Platform API",
+        docs_url=f"{settings.api_prefix}/docs",
+        redoc_url=f"{settings.api_prefix}/redoc",
+        openapi_url=f"{settings.api_prefix}/openapi.json",
+        default_response_class=ORJSONResponse,
+        lifespan=lifespan,
+        # Disable debug in production
+        debug=settings.debug and settings.environment == "development",
+    )
+
+    # ── Middleware ────────────────────────────────────────────────────────────
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Request-Id", "X-Idempotency-Key"],
+    )
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+    # ── Routers ───────────────────────────────────────────────────────────────
+    from app.api.v1 import router as v1_router
+    app.include_router(v1_router, prefix=settings.api_prefix)
+
+    return app
+
+
+# WSGI/ASGI entry point
+app = create_app()

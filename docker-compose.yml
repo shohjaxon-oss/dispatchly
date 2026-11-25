@@ -1,0 +1,122 @@
+services:
+  # ── PostgreSQL 16 ───────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yolbars
+      POSTGRES_USER: yolbars_app
+      POSTGRES_PASSWORD: yolbars_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yolbars_app -d yolbars"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Redis ───────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── MinIO (S3-compatible object storage) ────────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Mailpit (local SMTP + web UI) ───────────────────────────────────────────
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8025"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── API ─────────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      YOLBARS_ENVIRONMENT: development
+      YOLBARS_DATABASE_URL: postgresql+asyncpg://yolbars_app:yolbars_pass@postgres:5432/yolbars
+      YOLBARS_REDIS_URL: redis://redis:6379/0
+      YOLBARS_SMTP_HOST: mailpit
+      YOLBARS_SMTP_PORT: "1025"
+      YOLBARS_S3_ENDPOINT_URL: http://minio:9000
+      YOLBARS_S3_ACCESS_KEY: minioadmin
+      YOLBARS_S3_SECRET_KEY: minioadmin123
+      YOLBARS_JWT_SECRET_KEY: dev_jwt_secret_key_32_chars_min_xxx
+      YOLBARS_DB_ENCRYPTION_KEY: dev_enc_key_32_chars_minimum_xxxx
+      YOLBARS_DEBUG: "true"
+      YOLBARS_LOG_LEVEL: DEBUG
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Worker (arq) ─────────────────────────────────────────────────────────────
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: worker
+    restart: unless-stopped
+    environment:
+      YOLBARS_ENVIRONMENT: development
+      YOLBARS_DATABASE_URL: postgresql+asyncpg://yolbars_app:yolbars_pass@postgres:5432/yolbars
+      YOLBARS_REDIS_URL: redis://redis:6379/0
+      YOLBARS_JWT_SECRET_KEY: dev_jwt_secret_key_32_chars_min_xxx
+      YOLBARS_DB_ENCRYPTION_KEY: dev_enc_key_32_chars_minimum_xxxx
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
