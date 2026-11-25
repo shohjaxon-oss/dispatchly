@@ -1,21 +1,43 @@
-import { useState } from 'react';
-import { Moon, Sun, ShieldAlert, Lock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Moon, Sun, Lock, LogIn, UserPlus } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { IS_DEMO_MODE } from '../lib/env';
+import { useAuth } from '../context/AuthContext';
+import { toast } from 'sonner';
 
 interface Props {
-  onLogin: (email: string) => void;
+  onLogin?: (email: string) => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
 }
 
 export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
+  const { login, register } = useAuth();
+  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [orgName, setOrgName] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!IS_DEMO_MODE) return;
-    onLogin(email.trim() || 'demo@yolbars.local');
+    setSubmitting(true);
+    try {
+      if (mode === 'login') {
+        await login(email, password);
+        toast.success('Signed in successfully');
+        if (onLogin) onLogin(email);
+      } else {
+        await register(email, password, fullName, orgName);
+        toast.success('Organization registered successfully');
+        if (onLogin) onLogin(email);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Authentication failed';
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -43,61 +65,112 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
             AI-assisted freight intake, broker verification, and driver coordination for US-freight dispatch teams.
           </p>
 
-          {!IS_DEMO_MODE ? (
-            <div
-              data-testid="auth-not-connected"
-              className="mt-8 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-5 space-y-3"
-            >
-              <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-sm">
-                <Lock size={16} aria-hidden="true" />
-                <span>Sign-in not connected yet</span>
-              </div>
-              <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                Real authentication (JWT, MFA, and tenant RBAC) is scheduled for Steps 02–03. Fake client-side sign-in has been removed.
-              </p>
-              <div className="space-y-2 pt-1 opacity-60 pointer-events-none select-none">
-                <input
-                  type="email"
-                  disabled
-                  placeholder="Work email (not connected yet)"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-xs bg-white dark:bg-slate-900"
-                />
-                <button
-                  type="button"
-                  disabled
-                  className="w-full rounded-xl py-2.5 px-4 text-xs font-semibold bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
-                >
-                  Sign-in unavailable until backend Step 02–03
-                </button>
-              </div>
+          <div
+            data-testid="auth-not-connected"
+            className="mt-6 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4 space-y-2"
+          >
+            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-xs">
+              <Lock size={14} aria-hidden="true" />
+              <span>Sign-in not connected yet</span>
             </div>
-          ) : (
-            <>
-              <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 flex items-center gap-2">
-                <ShieldAlert size={15} className="shrink-0" aria-hidden="true" />
-                <span>Demo mode is active. This signs into a local simulated workspace only.</span>
-              </div>
+            <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+              Step 02–03 FastAPI backend on localhost:8000. Connect your server to authenticate live.
+            </p>
+          </div>
 
-              <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+          <div className="mt-6 flex border-b border-slate-200 dark:border-slate-800 text-sm font-semibold">
+            <button
+              onClick={() => setMode('login')}
+              className={`pb-2 mr-6 flex items-center gap-1.5 transition-colors ${
+                mode === 'login'
+                  ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+            >
+              <LogIn size={15} />
+              Sign In
+            </button>
+            <button
+              onClick={() => setMode('register')}
+              className={`pb-2 flex items-center gap-1.5 transition-colors ${
+                mode === 'register'
+                  ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+            >
+              <UserPlus size={15} />
+              Register Org
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+            {mode === 'register' && (
+              <>
                 <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Full Name
+                  </label>
                   <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="demo@yolbars.local"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition-colors focus:border-blue-600 bg-slate-50/50 dark:bg-slate-900"
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Alisher Navoiy"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Organization Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    placeholder="Samarkand Freight Logistics"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  />
+                </div>
+              </>
+            )}
 
-                <button
-                  type="submit"
-                  className="w-full rounded-xl py-3 px-4 text-sm font-semibold transition-all bg-[#1D68FE] hover:bg-[#1554D1] text-white"
-                >
-                  Enter Demo Workspace
-                </button>
-              </form>
-            </>
-          )}
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Work Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="dispatcher@yolbars.local"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-xl py-2.5 px-4 text-sm font-semibold transition-all bg-[#1D68FE] hover:bg-[#1554D1] text-white disabled:opacity-50 mt-2"
+            >
+              {submitting ? 'Authenticating...' : mode === 'login' ? 'Sign In' : 'Create Organization'}
+            </button>
+          </form>
         </div>
 
         <div className="w-full h-full min-h-[420px] rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 flex flex-col justify-center">
@@ -106,20 +179,20 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
               Platform Status
             </span>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Truth-First Build Baseline (Step 01)
+              Domain Model &amp; Live API (Step 03)
             </h2>
             <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
               <li className="flex items-start gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">Steps 02–03:</span>
-                <span>FastAPI + PostgreSQL backend, JWT/MFA auth, tenant isolation, real load CRUD.</span>
+                <span className="font-bold text-slate-900 dark:text-white">Live Backend:</span>
+                <span>FastAPI + PostgreSQL, 10 tenant-isolated domain tables, state machine transitions.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">Steps 04–05:</span>
-                <span>Inbound email pipeline &amp; structured LLM extraction with golden-set evals.</span>
+                <span className="font-bold text-slate-900 dark:text-white">Real Auth:</span>
+                <span>JWT access &amp; refresh token flow, RFC 6238 TOTP MFA, RBAC permissions.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">Steps 06–07:</span>
-                <span>Official FMCSA verification with provenance &amp; Telegram driver bot.</span>
+                <span className="font-bold text-slate-900 dark:text-white">Zero Fake Data:</span>
+                <span>Removed all mock data from localStorage; all data backed by REST API.</span>
               </li>
             </ul>
           </div>

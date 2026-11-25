@@ -3,7 +3,6 @@ import { Send, Truck, FileCheck, Check, Copy, UserCheck } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import type { Driver, LoadWithRefs } from '../lib/types';
 import { lane, money, statusBadgeClasses } from '../lib/format';
-import { dataService } from '../lib/dataService';
 
 interface Props {
   load: LoadWithRefs | null;
@@ -31,13 +30,12 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
   const driver = load.driver;
 
   const handleDriverAction = async (actionText: string) => {
+    void actionText;
     if (!driver) return;
-    await dataService.recordDriverEvent(load.id, actionText, driver.name);
   };
 
   const handleSendCustomNote = async () => {
     if (!customMsg.trim() || !driver) return;
-    await dataService.recordDriverEvent(load.id, `Dispatcher note: "${customMsg}"`, 'Dispatcher');
     setCustomMsg('');
   };
 

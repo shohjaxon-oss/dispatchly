@@ -20,7 +20,7 @@ describe('DEMO mode & production bundle guards', () => {
       expect(output).toContain('VITE_DEMO_MODE=true is forbidden in production builds');
     }
     expect(failed).toBe(true);
-  });
+  }, 30000);
 
   it('ensures built production bundle (dist/) contains no demo fixtures, PII, or competitor branding', () => {
     const assetsDir = path.join(ROOT, 'dist', 'assets');

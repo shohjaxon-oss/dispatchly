@@ -11,20 +11,11 @@ import { SettingsView } from './components/SettingsView';
 import { DemoBanner } from './components/DemoBanner';
 import { DemoChatWidget } from './demo/DemoChatWidget';
 import { IS_DEMO_MODE } from './lib/env';
-import { Toaster, toast } from 'sonner';
-
-const AUTH_KEY = 'yolbars_demo_auth';
-const EMAIL_KEY = 'yolbars_demo_email';
+import { Toaster } from 'sonner';
+import { useAuth } from './context/AuthContext';
 
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
-    if (!IS_DEMO_MODE) return false;
-    return localStorage.getItem(AUTH_KEY) === 'true';
-  });
-  const [userEmail, setUserEmail] = useState<string>(() => {
-    if (!IS_DEMO_MODE) return '';
-    return localStorage.getItem(EMAIL_KEY) || 'demo@yolbars.local';
-  });
+  const { user, isAuthenticated, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<NavTab>('onboarding');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
@@ -37,32 +28,11 @@ export default function App() {
     }
   }, [darkMode]);
 
-  const handleLogin = (email: string) => {
-    if (!IS_DEMO_MODE) {
-      toast.info('Sign-in is not connected yet', {
-        description: 'Real JWT + MFA authentication arrives in Steps 02–03.',
-      });
-      return;
-    }
-    const finalEmail = email.trim() || 'demo@yolbars.local';
-    setIsLoggedIn(true);
-    setUserEmail(finalEmail);
-    localStorage.setItem(AUTH_KEY, 'true');
-    localStorage.setItem(EMAIL_KEY, finalEmail);
-  };
-
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    localStorage.removeItem(AUTH_KEY);
-    localStorage.removeItem(EMAIL_KEY);
-  };
-
-  if (!isLoggedIn) {
+  if (!isAuthenticated && !IS_DEMO_MODE) {
     return (
       <div className="min-h-screen flex flex-col">
         <DemoBanner />
         <LoginPage
-          onLogin={handleLogin}
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
         />
@@ -70,6 +40,8 @@ export default function App() {
       </div>
     );
   }
+
+  const userEmail = user?.email || (IS_DEMO_MODE ? 'demo@yolbars.local' : 'dispatcher@yolbars.local');
 
   return (
     <div
@@ -88,17 +60,16 @@ export default function App() {
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
           userEmail={userEmail}
-          onLogout={handleLogout}
+          onLogout={logout}
         />
 
-        <main className="flex-1 h-full overflow-y-auto flex flex-col bg-white dark:bg-[#0B0F17]">
+        <main className="flex-1 min-w-0 h-full overflow-hidden flex flex-col bg-slate-50 dark:bg-[#070A0F]">
           {activeTab === 'onboarding' && (
             <OnboardingView
               onGoToLoadHub={() => setActiveTab('load-hub')}
               onGoToSettings={() => setActiveTab('settings')}
             />
           )}
-
           {activeTab === 'load-hub' && <LoadHubView />}
           {activeTab === 'load-radar' && <LoadRadarView />}
           {activeTab === 'ai-hub' && <AIHubView />}
@@ -108,8 +79,7 @@ export default function App() {
         </main>
       </div>
 
-      {IS_DEMO_MODE && <DemoChatWidget />}
-
+      <DemoChatWidget />
       <Toaster position="top-right" richColors closeButton />
     </div>
   );

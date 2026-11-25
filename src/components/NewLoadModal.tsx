@@ -3,7 +3,7 @@ import { X, Sparkles, FileText, Image as ImageIcon, Mic, CheckCircle2, AlertTria
 import type { Dict } from '../lib/i18n';
 import type { CarrierClient } from '../lib/types';
 import { parseFreightMessage, type ExtractedLoadResult } from '../lib/aiParser';
-import { dataService } from '../lib/dataService';
+import { createLoad } from '../api/loads';
 import { IS_DEMO_MODE } from '../lib/env';
 
 interface Props {
@@ -41,28 +41,48 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
     if (!extracted) return;
     setSaving(true);
     try {
-      const created = await dataService.createLoad({
-        carrier_client_id: carrierId || null,
-        origin_city: extracted.origin_city,
-        origin_state: extracted.origin_state,
-        destination_city: extracted.destination_city,
-        destination_state: extracted.destination_state,
-        pickup_window: extracted.pickup_window,
-        delivery_window: extracted.delivery_window,
-        equipment: extracted.equipment,
-        weight_lb: extracted.weight_lb,
-        miles: extracted.miles,
-        rate_usd: extracted.rate_usd,
-        confidence: extracted.confidence,
-        confidence_scores: extracted.confidence_scores,
-        source_spans: extracted.source_spans,
-        needs_review: extracted.needs_review,
-        draft_reply_en: extracted.draft_reply_en,
-        source_text: rawText,
-        source_type: inputMode,
-        commodity: extracted.commodity,
-        broker_name: extracted.broker_name,
-        broker_mc: extracted.broker_mc,
+      const now = new Date();
+      const created = await createLoad({
+        carrier_id: carrierId || undefined,
+        equipment_type: extracted.equipment || 'dry_van',
+        weight_lbs: extracted.weight_lb || undefined,
+        commodity: extracted.commodity || undefined,
+        target_rate: extracted.rate_usd || undefined,
+        currency: 'USD',
+        stops: [
+          {
+            stop_sequence: 1,
+            stop_type: 'pickup',
+            address_raw: `${extracted.origin_city}, ${extracted.origin_state}`,
+            city: extracted.origin_city,
+            state: extracted.origin_state,
+            country: 'USA',
+            window_start: now.toISOString(),
+            window_end: new Date(now.getTime() + 4 * 3600000).toISOString(),
+            appointment_ref: null,
+          },
+          {
+            stop_sequence: 2,
+            stop_type: 'delivery',
+            address_raw: `${extracted.destination_city}, ${extracted.destination_state}`,
+            city: extracted.destination_city,
+            state: extracted.destination_state,
+            country: 'USA',
+            window_start: new Date(now.getTime() + 48 * 3600000).toISOString(),
+            window_end: new Date(now.getTime() + 52 * 3600000).toISOString(),
+            appointment_ref: null,
+          },
+        ],
+        rate_items: extracted.rate_usd
+          ? [
+              {
+                item_type: 'linehaul',
+                amount: extracted.rate_usd,
+                currency: 'USD',
+                notes: null,
+              },
+            ]
+          : [],
       });
       onLoadCreated(created.id);
       onClose();
