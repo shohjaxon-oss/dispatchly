@@ -63,9 +63,11 @@ async def me(
 ) -> UserOut:
     """Return the current user's profile."""
     from app.models.auth import UserAccount
+
     db_user = await db.get(UserAccount, user.user_id)
     if not db_user:
         from app.schemas.errors import NotFoundError
+
         raise NotFoundError("User not found")
     return UserOut.model_validate(db_user)
 

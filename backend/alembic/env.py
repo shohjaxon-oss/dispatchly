@@ -9,7 +9,7 @@ from alembic import context
 
 # Import all models so autogenerate can detect them
 from app.db.base import Base
-from app.models import audit, auth  # noqa: F401
+from app.models import audit, auth, domain  # noqa: F401
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config

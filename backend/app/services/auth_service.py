@@ -44,9 +44,7 @@ class AuthService:
 
     async def register(self, req: RegisterRequest) -> TokenResponse:
         # Check duplicate email
-        existing = await self.db.scalar(
-            select(UserAccount).where(UserAccount.email == req.email)
-        )
+        existing = await self.db.scalar(select(UserAccount).where(UserAccount.email == req.email))
         if existing:
             raise ConflictError(f"Email '{req.email}' is already registered")
 
@@ -82,9 +80,7 @@ class AuthService:
     # ── Login ─────────────────────────────────────────────────────────────────
 
     async def login(self, req: LoginRequest) -> TokenResponse:
-        user = await self.db.scalar(
-            select(UserAccount).where(UserAccount.email == req.email)
-        )
+        user = await self.db.scalar(select(UserAccount).where(UserAccount.email == req.email))
         if not user or not user.hashed_password:
             raise UnauthorizedError("Invalid email or password")
         if not verify_password(req.password, user.hashed_password):
@@ -152,9 +148,7 @@ class AuthService:
             raise ForbiddenError("Only owners and admins can invite members")
 
         # Upsert user account (may not have password yet)
-        user = await self.db.scalar(
-            select(UserAccount).where(UserAccount.email == req.email)
-        )
+        user = await self.db.scalar(select(UserAccount).where(UserAccount.email == req.email))
         if not user:
             user = UserAccount(email=req.email, hashed_password=None)
             self.db.add(user)
@@ -274,9 +268,7 @@ class AuthService:
         slug = base
         counter = 1
         while True:
-            exists = await self.db.scalar(
-                select(Organization).where(Organization.slug == slug)
-            )
+            exists = await self.db.scalar(select(Organization).where(Organization.slug == slug))
             if not exists:
                 return slug
             slug = f"{base}-{counter}"

@@ -23,6 +23,7 @@ logger = structlog.get_logger(__name__)
 
 # ── 1. Request ID Middleware ──────────────────────────────────────────────────
 
+
 class RequestIdMiddleware(BaseHTTPMiddleware):
     """Propagates or generates an X-Request-Id and attaches it to logs and headers."""
 
@@ -37,6 +38,7 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
 
 
 # ── 2. In-Memory Rate Limiting (Token Bucket / Sliding Window) ────────────────
+
 
 class InMemoryRateLimiter:
     """Thread-safe in-memory sliding-window rate limiter."""
@@ -101,6 +103,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
 
 # ── 3. Idempotency Middleware ─────────────────────────────────────────────────
+
 
 class InMemoryIdempotencyStore:
     """Caches idempotent responses for repeated requests."""

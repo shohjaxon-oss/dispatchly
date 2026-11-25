@@ -63,6 +63,6 @@ def test_idempotency_key_validation() -> None:
 
     assert is_valid_idempotency_key("a" * 16) is True
     assert is_valid_idempotency_key("valid-key-123_abc.XYZ" * 2) is True
-    assert is_valid_idempotency_key("short") is False   # too short
+    assert is_valid_idempotency_key("short") is False  # too short
     assert is_valid_idempotency_key("a" * 129) is False  # too long
     assert is_valid_idempotency_key("invalid key!") is False  # space

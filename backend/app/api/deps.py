@@ -66,9 +66,7 @@ def require_role(*roles: str) -> Callable[..., Any]:
 
     async def check(user: Annotated[CurrentUser, Depends(get_current_user)]) -> CurrentUser:
         if user.role not in roles:
-            raise ForbiddenError(
-                f"Role '{user.role}' is not allowed. Required: {list(roles)}"
-            )
+            raise ForbiddenError(f"Role '{user.role}' is not allowed. Required: {list(roles)}")
         return user
 
     return check

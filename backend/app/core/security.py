@@ -18,6 +18,7 @@ _pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # ── Password ──────────────────────────────────────────────────────────────────
 
+
 def hash_password(plain: str) -> str:
     return _pwd_context.hash(plain)
 
@@ -27,6 +28,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 # ── JWT ───────────────────────────────────────────────────────────────────────
+
 
 def _settings() -> Settings:
     return get_settings()
@@ -84,6 +86,7 @@ def decode_token(token: str) -> dict[str, Any]:
 
 # ── TOTP MFA (RFC 6238) ───────────────────────────────────────────────────────
 
+
 def generate_totp_secret() -> str:
     """Generate a random 32-character base32 secret."""
     return pyotp.random_base32()
@@ -105,6 +108,7 @@ def verify_totp(secret: str, code: str) -> bool:
 
 # ── Audit chain hash ──────────────────────────────────────────────────────────
 
+
 def compute_audit_hash(previous_hash: str | None, entry_data: bytes) -> str:
     """HMAC-SHA256 chain link for the audit log."""
     settings = _settings()
@@ -114,6 +118,7 @@ def compute_audit_hash(previous_hash: str | None, entry_data: bytes) -> str:
 
 
 # ── Idempotency key validation ────────────────────────────────────────────────
+
 
 def is_valid_idempotency_key(key: str) -> bool:
     """Idempotency key must be 16-128 URL-safe characters."""

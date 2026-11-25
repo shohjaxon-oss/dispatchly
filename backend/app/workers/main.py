@@ -17,17 +17,20 @@ async def startup(ctx: dict[str, Any]) -> None:
     logger.info("worker starting", env=settings.environment)
 
     from app.db.session import init_db
+
     await init_db()
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
     """Worker shutdown — close connections."""
     from app.db.session import close_db
+
     await close_db()
     logger.info("worker stopped")
 
 
 # ── Background tasks ──────────────────────────────────────────────────────────
+
 
 async def process_outbox(ctx: dict[str, Any]) -> int:
     """Process pending outbox events (called periodically by scheduler)."""
@@ -73,4 +76,5 @@ if __name__ == "__main__":
     import asyncio
 
     from arq import run_worker
+
     asyncio.run(run_worker(WorkerSettings))  # type: ignore[arg-type]

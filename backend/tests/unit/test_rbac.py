@@ -20,42 +20,37 @@ def test_all_actions_covered_for_all_roles() -> None:
 
     for role in ROLES:
         for action in all_actions:
-            assert action in PERMISSIONS[role], (
-                f"Action '{action}' not defined for role '{role}'"
-            )
+            assert action in PERMISSIONS[role], f"Action '{action}' not defined for role '{role}'"
 
 
-@pytest.mark.parametrize("role,action,expected", [
-    # viewer: read-only
-    ("viewer", "GET:loads", True),
-    ("viewer", "POST:loads", False),
-    ("viewer", "POST:auth/invite", False),
-    ("viewer", "GET:admin/*", False),
-
-    # dispatcher: CRUD on loads, no invite/admin
-    ("dispatcher", "POST:loads", True),
-    ("dispatcher", "DELETE:loads/{id}", False),
-    ("dispatcher", "POST:auth/invite", False),
-
-    # admin: full load CRUD + invite, no admin panel
-    ("admin", "DELETE:loads/{id}", True),
-    ("admin", "POST:auth/invite", True),
-    ("admin", "GET:admin/*", False),
-
-    # owner: same as admin
-    ("owner", "DELETE:loads/{id}", True),
-    ("owner", "POST:auth/invite", True),
-    ("owner", "PUT:org/*", True),
-    ("owner", "GET:admin/*", False),
-
-    # superuser: everything
-    ("superuser", "GET:admin/*", True),
-    ("superuser", "PUT:org/*", True),
-])
+@pytest.mark.parametrize(
+    "role,action,expected",
+    [
+        # viewer: read-only
+        ("viewer", "GET:loads", True),
+        ("viewer", "POST:loads", False),
+        ("viewer", "POST:auth/invite", False),
+        ("viewer", "GET:admin/*", False),
+        # dispatcher: CRUD on loads, no invite/admin
+        ("dispatcher", "POST:loads", True),
+        ("dispatcher", "DELETE:loads/{id}", False),
+        ("dispatcher", "POST:auth/invite", False),
+        # admin: full load CRUD + invite, no admin panel
+        ("admin", "DELETE:loads/{id}", True),
+        ("admin", "POST:auth/invite", True),
+        ("admin", "GET:admin/*", False),
+        # owner: same as admin
+        ("owner", "DELETE:loads/{id}", True),
+        ("owner", "POST:auth/invite", True),
+        ("owner", "PUT:org/*", True),
+        ("owner", "GET:admin/*", False),
+        # superuser: everything
+        ("superuser", "GET:admin/*", True),
+        ("superuser", "PUT:org/*", True),
+    ],
+)
 def test_permission_matrix(role: str, action: str, expected: bool) -> None:
-    assert can(role, action) == expected, (
-        f"can({role!r}, {action!r}) expected {expected}"
-    )
+    assert can(role, action) == expected, f"can({role!r}, {action!r}) expected {expected}"
 
 
 def test_unknown_role_denied() -> None:

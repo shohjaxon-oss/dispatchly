@@ -32,9 +32,9 @@ def test_verify_totp_wrong_code() -> None:
 def test_verify_totp_invalid_input() -> None:
     secret = generate_totp_secret()
     assert verify_totp(secret, "") is False
-    assert verify_totp(secret, "12345") is False   # too short
+    assert verify_totp(secret, "12345") is False  # too short
     assert verify_totp(secret, "1234567") is False  # too long
-    assert verify_totp(secret, "abcdef") is False   # not digits
+    assert verify_totp(secret, "abcdef") is False  # not digits
 
 
 def test_get_totp_uri() -> None:

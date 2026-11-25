@@ -90,6 +90,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     from app.api.v1 import router as v1_router
+
     app.include_router(v1_router, prefix=settings.api_prefix)
 
     return app

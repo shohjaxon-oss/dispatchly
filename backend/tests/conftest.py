@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 def app():
     """Create the FastAPI app once per test session."""
     from app.main import create_app
+
     return create_app()
 
 

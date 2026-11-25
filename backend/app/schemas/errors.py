@@ -23,6 +23,7 @@ class ProblemDetail(BaseModel):
 
 # ── Platform exceptions ───────────────────────────────────────────────────────
 
+
 class YolbarsError(Exception):
     """Base class for all YOLBARS application errors."""
 
@@ -79,6 +80,7 @@ class IdempotencyConflictError(YolbarsError):
 
 
 # ── FastAPI exception handlers ────────────────────────────────────────────────
+
 
 async def yolbars_error_handler(request: Request, exc: YolbarsError) -> ORJSONResponse:
     problem = ProblemDetail(

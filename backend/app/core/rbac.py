@@ -23,7 +23,6 @@ PERMISSIONS: dict[str, dict[str, bool]] = {
         "POST:auth/login": True,
         "POST:auth/register": True,
         "POST:auth/refresh": True,
-
         # Denied
         "POST:loads": False,
         "PUT:loads/{id}": False,
