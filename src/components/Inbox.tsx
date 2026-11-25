@@ -114,8 +114,9 @@ export function Inbox({ loads, selectedId, onSelect, onOpenNewModal, t }: Props)
                     <span className="font-normal text-[10px] text-muted">({l.broker.mc_number})</span>
                   )}
                   {isHighRisk && (
-                    <span className="rounded bg-ink px-1 py-0.5 text-[9px] font-bold text-white">
-                      XAVF
+                    <span className="inline-flex items-center gap-0.5 rounded border border-rose-500 bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-900">
+                      <AlertTriangle size={10} aria-hidden="true" />
+                      HIGH RISK
                     </span>
                   )}
                 </div>

@@ -19,10 +19,36 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      'no-console': ['error', { allow: ['warn', 'error'] }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
       ],
     },
-  }
+  },
+  {
+    files: ['src/components/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'setTimeout',
+          message: 'setTimeout is forbidden in components to prevent simulated delays.',
+        },
+      ],
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'window',
+          property: 'setTimeout',
+          message: 'window.setTimeout is forbidden in components to prevent simulated delays.',
+        },
+        {
+          object: 'globalThis',
+          property: 'setTimeout',
+          message: 'globalThis.setTimeout is forbidden in components to prevent simulated delays.',
+        },
+      ],
+    },
+  },
 );

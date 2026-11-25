@@ -3,14 +3,14 @@ claims:
     claim: "Every platform capability has an explicit Real / Demo / Not started status in docs/TRUTH_REGISTER.md"
     test: "tests/claims/run-claims.mjs"
   - id: CLAIM-NO-COMPETITOR-BRANDING
-    claim: "Production source contains no competitor branding or hard-coded personal data"
-    test: "none"
+    claim: "Production source contains no competitor branding, replica comments, or hard-coded personal data"
+    test: "tests/guard.test.ts"
   - id: CLAIM-DEMO-MODE-ISOLATION
     claim: "Production builds forbid VITE_DEMO_MODE=true and contain no demo seed payloads"
-    test: "none"
+    test: "tests/demo-guard.test.ts"
   - id: CLAIM-I18N-PARITY
     claim: "Interface translations (uz, ru, en) maintain identical key coverage"
-    test: "none"
+    test: "tests/i18n.test.ts"
   - id: CLAIM-APP-SHELL-SMOKE
     claim: "Application shell renders safely without backend connection using honest empty/unconnected states"
-    test: "none"
+    test: "tests/app.test.tsx"
