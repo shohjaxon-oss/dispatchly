@@ -6,13 +6,13 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
+
+# Import all models so autogenerate can detect them
+from app.db.base import Base
+from app.models import audit, auth  # noqa: F401
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
-
-# Import all models so autogenerate can detect them
-from app.db.base import Base  # noqa: F401
-from app.models import auth, audit  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

@@ -14,9 +14,8 @@ def test_config_loads_in_dev() -> None:
     assert s.api_prefix == "/v1"
 
 
-def test_production_refuses_placeholder_jwt_secret(monkeypatch) -> None:  # noqa: ANN001
+def test_production_refuses_placeholder_jwt_secret(monkeypatch) -> None:
     """Production startup must exit(1) when jwt_secret_key is placeholder."""
-    import sys
     from app.core.config import Settings
 
     with pytest.raises(SystemExit) as exc_info:
