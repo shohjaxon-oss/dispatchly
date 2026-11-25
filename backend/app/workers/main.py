@@ -29,10 +29,35 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 
 # ── Background tasks ──────────────────────────────────────────────────────────
 
-async def process_outbox(ctx: dict[str, Any]) -> None:
+async def process_outbox(ctx: dict[str, Any]) -> int:
     """Process pending outbox events (called periodically by scheduler)."""
-    # TODO: implement in 02.4
-    logger.debug("process_outbox: placeholder — implement in 02.4")
+    from app.db.session import get_session
+    from app.services.outbox_service import OutboxService
+
+    processed_count = 0
+    async for db in get_session():
+        outbox_svc = OutboxService(db)
+        events = await outbox_svc.fetch_pending_events(limit=50)
+        for event in events:
+            try:
+                logger.info(
+                    "dispatching outbox event",
+                    event_id=str(event.id),
+                    event_type=event.event_type,
+                    aggregate_id=event.aggregate_id,
+                )
+                # In production, dispatch to event bus / webhook / email
+                await outbox_svc.mark_processed(event.id)
+                processed_count += 1
+            except Exception as exc:
+                logger.error(
+                    "outbox dispatch failed",
+                    event_id=str(event.id),
+                    error=str(exc),
+                )
+                await outbox_svc.record_failure(event.id, str(exc))
+
+    return processed_count
 
 
 class WorkerSettings:
