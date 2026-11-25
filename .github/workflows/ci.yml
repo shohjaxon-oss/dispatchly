@@ -7,7 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  verify:
+  frontend:
+    name: Frontend Verification
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +30,7 @@ jobs:
       - name: Design & truth guard
         run: npm run guard
 
-      - name: Tests & claims runner
+      - name: Tests
         run: npm test
 
       - name: Production build
@@ -40,3 +41,41 @@ jobs:
 
       - name: Dependency audit (production)
         run: npm audit --omit=dev
+
+  backend:
+    name: Backend Verification
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Ruff Lint & Format Check
+        run: uv run ruff check .
+
+      - name: Mypy Strict Type Check
+        run: uv run mypy app/
+
+      - name: Pytest Unit Tests
+        run: uv run pytest tests/unit/ -v --no-header --no-cov -p no:warnings
+
+      - name: Test Alembic Offline Migrations
+        run: |
+          uv run alembic upgrade head --sql > /dev/null
+          uv run alembic downgrade 0001_initial_schema:base --sql > /dev/null
+
+      - name: Export OpenAPI Schema
+        run: uv run python scripts/export_openapi.py

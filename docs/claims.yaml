@@ -14,3 +14,18 @@ claims:
   - id: CLAIM-APP-SHELL-SMOKE
     claim: "Application shell renders safely without backend connection using honest empty/unconnected states"
     test: "tests/app.test.tsx"
+  - id: CLAIM-BACKEND-CONFIG-REFUSAL
+    claim: "Backend production startup rejects missing or placeholder secrets with non-zero exit code"
+    test: "backend/tests/unit/test_config.py"
+  - id: CLAIM-BACKEND-RBAC-MATRIX
+    claim: "100% of backend API routes are mapped and enforce RBAC permission matrix checks"
+    test: "backend/tests/unit/test_rbac_routes.py"
+  - id: CLAIM-BACKEND-AUDIT-TAMPER-EVIDENT
+    claim: "Cryptographic HMAC-SHA256 audit log detects any tampered records or broken links"
+    test: "backend/tests/unit/test_audit_chain.py"
+  - id: CLAIM-BACKEND-IDEMPOTENCY
+    claim: "Mutative endpoints validate X-Idempotency-Key and detect payload divergence with 409 Conflict"
+    test: "backend/tests/unit/test_platform.py"
+  - id: CLAIM-BACKEND-RFC9457
+    claim: "Platform exceptions and validation errors format as RFC 9457 application/problem+json"
+    test: "backend/tests/unit/test_platform.py"
