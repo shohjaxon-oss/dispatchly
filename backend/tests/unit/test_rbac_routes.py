@@ -77,6 +77,7 @@ PROTECTED_PATHS = {
     "/v1/notifications/mark-all-read",
     "/v1/notifications/preferences",
     "/v1/notifications/delivery-logs",
+    "/v1/search",
 }
 
 

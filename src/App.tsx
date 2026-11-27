@@ -9,6 +9,7 @@ import { AIHubView } from './components/AIHubView';
 import { MarketIntelView } from './components/MarketIntelView';
 import { BillingView } from './components/BillingView';
 import { SettingsView } from './components/SettingsView';
+import { CommandPalette } from './components/CommandPalette';
 import { DemoBanner } from './components/DemoBanner';
 import { DemoChatWidget } from './demo/DemoChatWidget';
 import { IS_DEMO_MODE } from './lib/env';
@@ -21,6 +22,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('onboarding');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (darkMode) {
@@ -29,6 +31,17 @@ export default function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   if (!isAuthenticated && !IS_DEMO_MODE) {
     return (
@@ -63,6 +76,7 @@ export default function App() {
           onToggleDarkMode={() => setDarkMode(!darkMode)}
           userEmail={userEmail}
           onLogout={logout}
+          onOpenSearch={() => setIsSearchOpen(true)}
         />
 
         <main className="flex-1 min-w-0 h-full overflow-hidden flex flex-col bg-[var(--color-bg-sub)]">
@@ -87,6 +101,15 @@ export default function App() {
           {activeTab === 'settings' && <SettingsView />}
         </main>
       </div>
+
+      <CommandPalette
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onNavigate={(tab) => {
+          setActiveTab(tab);
+          setIsSearchOpen(false);
+        }}
+      />
 
       <DemoChatWidget />
       <Toaster position="top-right" richColors closeButton />

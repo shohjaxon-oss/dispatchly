@@ -114,7 +114,7 @@ export function LoadRadarView() {
       <div className="flex-1 overflow-y-auto p-8 flex flex-col justify-center items-center">
         {radars.length === 0 ? (
           <div className="max-w-md w-full text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#1D68FE] flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-full bg-[var(--color-active)] text-[var(--color-ink)] flex items-center justify-center mx-auto">
               <Radio size={28} />
             </div>
 

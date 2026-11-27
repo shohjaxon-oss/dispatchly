@@ -54,6 +54,7 @@ interface Props {
   onToggleDarkMode: () => void;
   userEmail: string;
   onLogout: () => void;
+  onOpenSearch?: () => void;
 }
 
 export function Sidebar({
@@ -65,6 +66,7 @@ export function Sidebar({
   onToggleDarkMode,
   userEmail,
   onLogout,
+  onOpenSearch,
 }: Props) {
   const queryClient = useQueryClient();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -144,6 +146,22 @@ export function Sidebar({
           </div>
 
           <div className="px-3 pt-3">
+            {onOpenSearch && (
+              <button
+                onClick={onOpenSearch}
+                title="Global Search (⌘K / Ctrl+K)"
+                className="w-full flex items-center gap-2 px-3 py-2 mb-3 rounded border border-[var(--color-border)] text-xs text-[var(--color-grey)] hover:text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
+              >
+                <Search size={14} className="flex-shrink-0" />
+                {!collapsed && (
+                  <div className="flex-1 flex items-center justify-between">
+                    <span>Search...</span>
+                    <kbd className="font-mono text-[10px] border border-[var(--color-border)] px-1 rounded">⌘K</kbd>
+                  </div>
+                )}
+              </button>
+            )}
+
             {!collapsed && (
               <div className="px-3 pb-1 text-[11px] font-semibold text-[var(--color-grey)] tracking-wider uppercase">
                 Operations

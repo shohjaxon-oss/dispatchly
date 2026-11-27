@@ -18,6 +18,7 @@ from app.api.v1.health import router as health_router
 from app.api.v1.inbound import router as inbound_router
 from app.api.v1.loads import router as loads_router
 from app.api.v1.notifications import router as notifications_router
+from app.api.v1.search import router as search_router
 from app.api.v1.telegram import router as telegram_router
 from app.api.v1.verification import router as verification_router
 
@@ -38,4 +39,5 @@ router.include_router(extraction_router)
 router.include_router(telegram_router)
 router.include_router(documents_router)
 router.include_router(notifications_router)
+router.include_router(search_router)
 
