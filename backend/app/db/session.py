@@ -21,14 +21,26 @@ async def init_db() -> None:
     """Create the engine and session factory. Called once at startup."""
     global _engine, _session_factory
     settings = get_settings()
-    _engine = create_async_engine(
-        str(settings.database_url),
-        pool_size=settings.database_pool_size,
-        max_overflow=settings.database_max_overflow,
-        pool_timeout=settings.database_pool_timeout,
-        pool_pre_ping=True,
-        echo=settings.debug,
-    )
+    db_url = str(settings.database_url)
+
+    # SQLite does not support connection pool parameters — use StaticPool instead.
+    if db_url.startswith("sqlite"):
+        from sqlalchemy.pool import StaticPool
+        _engine = create_async_engine(
+            db_url,
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+            echo=settings.debug,
+        )
+    else:
+        _engine = create_async_engine(
+            db_url,
+            pool_size=settings.database_pool_size,
+            max_overflow=settings.database_max_overflow,
+            pool_timeout=settings.database_pool_timeout,
+            pool_pre_ping=True,
+            echo=settings.debug,
+        )
     _session_factory = async_sessionmaker(
         _engine,
         class_=AsyncSession,

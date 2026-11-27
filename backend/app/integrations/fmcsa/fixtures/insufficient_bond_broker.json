@@ -1,0 +1,30 @@
+{
+  "content": {
+    "carrier": {
+      "dotNumber": "5554443",
+      "mcNumber": "111222",
+      "legalName": "SUBPAR LOGISTICS LLC",
+      "dbaName": null,
+      "allowedToOperate": "Y",
+      "operatingStatus": "AUTHORIZED",
+      "carrierOperation": "BROKER",
+      "safetyRating": "SATISFACTORY",
+      "telephone": "(555) 018-8888",
+      "phyStreet": "500 MAIN ST",
+      "phyCity": "DALLAS",
+      "phyState": "TX",
+      "phyZipcode": "75001",
+      "insurance": {
+        "form": "BMC-84",
+        "bondAmount": 50000.0,
+        "status": "ACTIVE",
+        "underwriter": "ACME BOND CORP",
+        "effectiveDate": "2012-05-01"
+      }
+    }
+  },
+  "_provenance": {
+    "source": "https://mobile.fmcsa.dot.gov/qc/services/carriers/5554443",
+    "captured_at": "2026-11-27T12:00:00Z"
+  }
+}

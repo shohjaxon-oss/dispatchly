@@ -1,0 +1,21 @@
+{
+  "update_id": 100001,
+  "message": {
+    "message_id": 42,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Alisher",
+      "last_name": "Haydarov",
+      "username": "alisher_trucker",
+      "language_code": "uz"
+    },
+    "chat": {
+      "id": 987654321,
+      "first_name": "Alisher",
+      "type": "private"
+    },
+    "date": 1732704000,
+    "text": "/start s07_link_token_sample"
+  }
+}

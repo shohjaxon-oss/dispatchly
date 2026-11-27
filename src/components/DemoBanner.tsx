@@ -8,7 +8,7 @@ export function DemoBanner() {
     <div
       role="status"
       data-testid="demo-banner"
-      className="w-full bg-amber-500 text-slate-950 px-4 py-1.5 text-xs font-bold flex items-center justify-center gap-2 shrink-0 border-b border-amber-600 z-50"
+      className="w-full bg-[var(--color-ink)] text-[var(--color-bg)] px-4 py-1.5 text-xs font-bold flex items-center justify-center gap-2 shrink-0 border-b border-[var(--color-border)] z-50"
     >
       <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
       <span>

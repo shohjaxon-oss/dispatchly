@@ -9,8 +9,8 @@ export function DownloadsModal({ isOpen, onClose }: Props) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 select-none">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-panel-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-ink)]/40 p-4 select-none animate-backdrop-in">
+      <div className="w-full max-w-md rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] overflow-hidden animate-panel-in">
         {/* Header */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">

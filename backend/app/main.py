@@ -39,11 +39,23 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     )
     logger.info(
         "starting",
+        cors_origins=settings.cors_origins,
         env=settings.environment,
         api_prefix=settings.api_prefix,
     )
 
     await init_db()
+
+    # For SQLite (local dev): auto-create tables if they don't exist.
+    settings2 = get_settings()
+    if str(settings2.database_url).startswith("sqlite"):
+        from app.db.base import Base
+        from app.db.session import get_engine
+        import app.models.auth  # noqa: F401 — register models with Base
+        async with get_engine().begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("sqlite tables created (create_all)")
+
     logger.info("database pool ready")
 
     yield

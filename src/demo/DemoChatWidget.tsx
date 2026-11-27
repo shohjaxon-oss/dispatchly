@@ -38,7 +38,7 @@ export function DemoChatWidget() {
   return (
     <div className="fixed bottom-6 right-6 z-50 select-none">
       {isOpen ? (
-        <div className="w-80 h-96 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col overflow-hidden animate-panel-in">
+        <div className="w-80 h-96 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex flex-col overflow-hidden animate-panel-in">
           <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BrandLogo size="sm" showText={false} />
@@ -59,11 +59,10 @@ export function DemoChatWidget() {
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`p-2.5 rounded-xl max-w-[85%] ${
-                  m.sender === 'user'
-                    ? 'ml-auto bg-[#1D68FE] text-white'
+                className={`p-2.5 rounded-xl max-w-[85%] ${m.sender === 'user'
+                    ? 'ml-auto bg-[#131B2B] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-                }`}
+                  }`}
               >
                 {m.text}
               </div>
@@ -84,7 +83,7 @@ export function DemoChatWidget() {
             <button
               type="submit"
               disabled={!inputText.trim()}
-              className="px-3 py-2 rounded-xl bg-[#1D68FE] text-white disabled:opacity-40"
+              className="px-3 py-2 rounded-xl bg-[#131B2B] text-white disabled:opacity-40"
               aria-label="Send message"
             >
               <Send size={13} />
@@ -94,7 +93,7 @@ export function DemoChatWidget() {
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-12 h-12 rounded-full bg-[#1D68FE] hover:bg-[#1554D1] text-white flex items-center justify-center shadow-lg transition-colors"
+          className="w-12 h-12 rounded-full bg-[var(--color-ink)] text-[var(--color-bg)] flex items-center justify-center transition-opacity hover:opacity-80"
           title="Open Demo Assistant"
         >
           <MessageSquare size={20} />

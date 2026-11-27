@@ -324,6 +324,21 @@ class LoadService:
         )
         has_active_assignment = any(a.is_active for a in load.assignments)
 
+        # Check confirmed documents for invoicing guard
+        has_required_documents = True
+        if target_status == "invoiced":
+            from app.models.document import Document
+            doc_stmt = select(Document).where(
+                Document.load_id == load.id,
+                Document.organization_id == self.org_id,
+                Document.status == "confirmed",
+                Document.deleted_at.is_(None),
+            )
+            doc_res = await self.db.execute(doc_stmt)
+            confirmed_docs = list(doc_res.scalars().all())
+            confirmed_types = {d.document_type for d in confirmed_docs}
+            has_required_documents = "bol" in confirmed_types and "pod" in confirmed_types
+
         # Find previous status from latest status event if any
         prev_status_event = next((e for e in load.events if e.event_type == "status"), None)
         prev_status: str | None = (
@@ -339,6 +354,7 @@ class LoadService:
                 carrier_id=load.carrier_id,
                 linehaul_amount=linehaul_amount,
                 has_active_assignment=has_active_assignment,
+                has_required_documents=has_required_documents,
                 user_role=user_role,
                 reason=reason,
                 previous_status=prev_status,

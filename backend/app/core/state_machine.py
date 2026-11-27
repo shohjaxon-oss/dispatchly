@@ -100,6 +100,7 @@ class LoadStateMachine:
         carrier_id: uuid.UUID | str | None = None,
         linehaul_amount: float | None = None,
         has_active_assignment: bool = False,
+        has_required_documents: bool = True,
         user_role: str = "dispatcher",
         reason: str | None = None,
         previous_status: str | None = None,
@@ -202,4 +203,12 @@ class LoadStateMachine:
                     current_status,
                     target_status,
                     "Cannot mark load as picked_up without an active driver assignment",
+                )
+
+        if target_status == "invoiced":
+            if not has_required_documents:
+                raise InvalidTransitionError(
+                    current_status,
+                    target_status,
+                    "Cannot mark load as invoiced without required confirmed documents (confirmed BOL and POD required)",
                 )

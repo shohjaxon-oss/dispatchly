@@ -49,7 +49,7 @@ class AuthService:
             raise ConflictError(f"Email '{req.email}' is already registered")
 
         # Create org
-        slug_base = slugify(req.org_name)
+        slug_base = slugify(req.org_name) or "org"
         slug = await self._unique_slug(slug_base)
         org = Organization(name=req.org_name, slug=slug)
         self.db.add(org)

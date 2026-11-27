@@ -5,45 +5,65 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          blue: '#1D68FE',
-          'blue-hover': '#1554D1',
-          'blue-light': '#EBF3FF',
-          'blue-subtle': '#F0F6FF',
-          dark: '#0F172A',
-          gray: '#64748B',
-          lightgray: '#94A3B8',
-          border: '#E2E8F0',
-          card: '#FFFFFF',
-          bg: '#F8FAFC',
-          green: '#10B981',
-          'green-light': '#ECFDF5',
+        // ── 3-colour token system ─────────────────────────────────────────
+        // Use these everywhere. Only Sonner toasts may use other colours.
+        bg: {
+          DEFAULT: 'var(--color-bg)',
+          sub: 'var(--color-bg-sub)',
         },
         ink: {
-          DEFAULT: '#0F172A',
-          900: '#0F172A',
-          800: '#1E293B',
-          700: '#334155',
-          600: '#475569',
-          500: '#64748B',
+          DEFAULT: 'var(--color-ink)',
+          // Legacy aliases kept so existing code doesn't break:
+          900: '#202C42',
+          800: '#202C42',
+          700: '#202C42',
+          600: '#202C42',
+          500: '#202C42',
         },
-        bg: '#FFFFFF',
+        grey: 'var(--color-grey)',
+        border: 'var(--color-border)',
+        hover: 'var(--color-hover)',
+        active: 'var(--color-active)',
+
+        // ── Alias map for legacy utility classes in existing components ────
+        // (keeps existing code compiling; colour resolves to token)
         surface: {
-          DEFAULT: '#F8FAFC',
-          card: '#FFFFFF',
-          subtle: '#F1F5F9',
-          hover: '#E2E8F0',
+          DEFAULT: 'var(--color-bg-sub)',
+          card:    'var(--color-bg)',
+          subtle:  'var(--color-bg-sub)',
+          hover:   'var(--color-hover)',
         },
         line: {
-          DEFAULT: '#E2E8F0',
-          dark: '#CBD5E1',
+          DEFAULT: 'var(--color-border)',
+          dark:    'var(--color-border)',
         },
-        'text-2': '#334155',
-        muted: '#64748B',
+        muted:    'var(--color-grey)',
+        'text-2': 'var(--color-grey)',
+
+        // Legacy brand colours — kept so existing classNames don't error
+        // but new code should NOT use these.
+        brand: {
+          blue:       '#202C42',
+          'blue-hover':'#202C42',
+          'blue-light':'var(--color-active)',
+          'blue-subtle':'var(--color-hover)',
+          dark:       '#202C42',
+          gray:       '#7D8798',
+          lightgray:  '#7D8798',
+          border:     'var(--color-border)',
+          card:       'var(--color-bg)',
+          bg:         'var(--color-bg-sub)',
+          green:      '#202C42',
+          'green-light':'var(--color-active)',
+        },
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+      // No shadow tokens — shadows are forbidden
+      boxShadow: {
+        none: 'none',
       },
     },
   },

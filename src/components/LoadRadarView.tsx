@@ -103,7 +103,7 @@ export function LoadRadarView() {
 
           <button
             onClick={() => setIsDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D68FE] hover:bg-[#1554D1] text-white transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#131B2B] hover:bg-[#2a3140] text-white transition-colors"
           >
             <Plus size={14} />
             <span>Add New Radar</span>
@@ -161,7 +161,7 @@ export function LoadRadarView() {
 
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40 select-none">
-          <div className="w-full max-w-md h-full bg-white dark:bg-[#111827] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-drawer-in">
+          <div className="w-full max-w-md h-full bg-[var(--color-bg)] border-l border-[var(--color-border)] flex flex-col overflow-hidden animate-drawer-in">
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Create Radar Rule
@@ -184,11 +184,10 @@ export function LoadRadarView() {
                       <button
                         key={source}
                         onClick={() => toggleSource(source)}
-                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${
-                          isSelected
-                            ? 'bg-[#1D68FE] text-white border-[#1D68FE]'
-                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                        }`}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${isSelected
+                          ? 'bg-[#131B2B] text-white border-[#1D68FE]'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
                       >
                         <BrokerLogo name={source} size="sm" showName={false} />
                         <span>{source}</span>
@@ -244,9 +243,8 @@ export function LoadRadarView() {
                   <button
                     key={f}
                     onClick={() => setFrequency(f)}
-                    className={`py-1.5 rounded-lg text-xs font-semibold ${
-                      frequency === f ? 'bg-[#1D68FE] text-white' : 'text-slate-600 dark:text-slate-400'
-                    }`}
+                    className={`py-1.5 rounded-lg text-xs font-semibold ${frequency === f ? 'bg-[#131B2B] text-white' : 'text-slate-600 dark:text-slate-400'
+                      }`}
                   >
                     {f}
                   </button>
@@ -258,9 +256,8 @@ export function LoadRadarView() {
                   <button
                     key={r}
                     onClick={() => setRunFor(r)}
-                    className={`py-1.5 rounded-lg text-xs font-semibold ${
-                      runFor === r ? 'bg-[#1D68FE] text-white' : 'text-slate-600 dark:text-slate-400'
-                    }`}
+                    className={`py-1.5 rounded-lg text-xs font-semibold ${runFor === r ? 'bg-[#131B2B] text-white' : 'text-slate-600 dark:text-slate-400'
+                      }`}
                   >
                     {r}
                   </button>
@@ -271,7 +268,7 @@ export function LoadRadarView() {
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
               <button
                 onClick={handleStartRadar}
-                className="w-full py-2.5 rounded-xl bg-[#1D68FE] hover:bg-[#1554D1] text-white text-xs font-semibold transition-colors"
+                className="w-full py-2.5 rounded-xl bg-[#131B2B] hover:bg-[#2a3140] text-white text-xs font-semibold transition-colors"
               >
                 {IS_DEMO_MODE ? 'Save Demo Radar' : 'Save (Backend Step 03)'}
               </button>

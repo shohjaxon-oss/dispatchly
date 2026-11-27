@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -13,12 +13,20 @@ import {
   ShieldCheck,
   Building2,
   TrendingUp,
+  RefreshCw,
 } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import type { LoadWithRefs } from '../lib/types';
 import { lane, money, trustPct } from '../lib/format';
-import { calculateProfit } from '../lib/calculator';
-import { verifyBrokerFMCSA } from '../lib/fmcsa';
+import {
+  calculateProfit as calculateProfitApi,
+  type ProfitCalculationResponse,
+} from '../api/calc';
+import {
+  getBrokerVerification,
+  triggerBrokerVerification,
+  type BrokerVerificationResponse,
+} from '../api/verification';
 
 interface Props {
   load: LoadWithRefs | null;
@@ -34,16 +42,99 @@ export function LoadCard({ load, t, onApprove }: Props) {
   const [sentSuccess, setSentSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
   const [deadhead, setDeadhead] = useState<number>(load?.deadhead_mi ?? 0);
+  const [verifyingBroker, setVerifyingBroker] = useState(false);
+  const [fmcsa, setFmcsa] = useState<BrokerVerificationResponse | null>(null);
+  const [profit, setProfit] = useState<ProfitCalculationResponse | null>(null);
 
-  const profit = useMemo(() => {
-    if (!load) return null;
-    return calculateProfit(load, deadhead);
+  // Sync deadhead when load changes
+  useEffect(() => {
+    setDeadhead(load?.deadhead_mi ?? 0);
+  }, [load?.id, load?.deadhead_mi]);
+
+  // Load broker verification from API
+  useEffect(() => {
+    let cancelled = false;
+    if (!load?.broker_id) {
+      setFmcsa(null);
+      return;
+    }
+    getBrokerVerification(load.broker_id)
+      .then((res) => {
+        if (!cancelled) setFmcsa(res);
+      })
+      .catch(() => {
+        if (!cancelled) setFmcsa(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [load?.broker_id]);
+
+  // Compute profit via API with deterministic fallback
+  useEffect(() => {
+    let cancelled = false;
+    if (!load) {
+      setProfit(null);
+      return;
+    }
+
+    calculateProfitApi({
+      gross_rate_usd: load.rate_usd,
+      loaded_miles: load.miles,
+      deadhead_miles: deadhead,
+    })
+      .then((res) => {
+        if (!cancelled) setProfit(res);
+      })
+      .catch(() => {
+        // Deterministic local calculation fallback when offline/demo
+        if (cancelled) return;
+        const loaded = load.miles && load.miles > 0 ? load.miles : null;
+        const total = loaded ? loaded + deadhead : null;
+        const gross = load.rate_usd && load.rate_usd > 0 ? load.rate_usd : null;
+        const grossRpm = gross && loaded ? parseFloat((gross / loaded).toFixed(2)) : null;
+        const allInRpm = gross && total ? parseFloat((gross / total).toFixed(2)) : null;
+        setProfit({
+          gross_rate_usd: gross,
+          loaded_miles: loaded,
+          deadhead_miles: deadhead,
+          total_miles: total,
+          gross_rpm: grossRpm,
+          all_in_rpm: allInRpm,
+          diesel_price_per_gal: null,
+          truck_mpg: 6.5,
+          fuel_gallons: null,
+          est_fuel_cost: null,
+          other_cost_per_mile: 0.45,
+          est_other_cost: total ? Math.round(total * 0.45) : null,
+          total_cost: null,
+          net_profit: null,
+          net_rpm: null,
+          margin_pct: null,
+          verdict: allInRpm ? `All-in RPM: $${allInRpm.toFixed(2)}/mi` : 'Awaiting distance data',
+          target_min_rpm: 2.1,
+          target_margin_pct: 15.0,
+          assumptions: { source: 'local_deterministic' },
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [load, deadhead]);
 
-  const fmcsa = useMemo(() => {
-    if (!load?.broker) return null;
-    return verifyBrokerFMCSA(load.broker.name, load.broker.mc_number);
-  }, [load?.broker]);
+  const handleVerifyBroker = async () => {
+    if (!load?.broker_id) return;
+    setVerifyingBroker(true);
+    try {
+      const res = await triggerBrokerVerification(load.broker_id);
+      setFmcsa(res);
+    } catch (e) {
+      console.error('Failed to trigger FMCSA verification', e);
+    } finally {
+      setVerifyingBroker(false);
+    }
+  };
 
   if (!load) {
     return (
@@ -73,35 +164,42 @@ export function LoadCard({ load, t, onApprove }: Props) {
   };
 
   const statusBadge = () => {
-    if (!fmcsa) return null;
-    if (fmcsa.authorityStatus === 'UNKNOWN') {
+    if (!fmcsa) {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
+        <span className="inline-flex items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold uppercase text-slate-700">
           <AlertTriangle size={12} aria-hidden="true" />
-          UNKNOWN (UNVERIFIED)
+          UNVERIFIED
         </span>
       );
     }
-    if (fmcsa.riskFlag === 'green') {
+    if (fmcsa.verification_status === 'verified') {
       return (
         <span className="inline-flex items-center gap-1 rounded border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold uppercase text-emerald-900">
           <CheckCircle2 size={12} aria-hidden="true" />
-          VERIFIED
+          VERIFIED BROKER
         </span>
       );
     }
-    if (fmcsa.riskFlag === 'yellow') {
+    if (fmcsa.verification_status === 'warning') {
       return (
         <span className="inline-flex items-center gap-1 rounded border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
           <AlertTriangle size={12} aria-hidden="true" />
-          CAUTION
+          COMPLIANCE WARNING
+        </span>
+      );
+    }
+    if (fmcsa.verification_status === 'dnu') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded border border-rose-500 bg-rose-50 px-2.5 py-1 text-xs font-bold uppercase text-rose-900">
+          <ShieldAlert size={12} aria-hidden="true" />
+          DO NOT USE (DNU)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-rose-500 bg-rose-50 px-2.5 py-1 text-xs font-bold uppercase text-rose-900">
-        <ShieldAlert size={12} aria-hidden="true" />
-        HIGH RISK
+      <span className="inline-flex items-center gap-1 rounded border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
+        <AlertTriangle size={12} aria-hidden="true" />
+        UNKNOWN STATUS
       </span>
     );
   };
@@ -162,9 +260,9 @@ export function LoadCard({ load, t, onApprove }: Props) {
           <div className="text-xs text-muted">{t.brokerOffer}</div>
           <div className="font-bold text-ink">
             {money(load.rate_usd)}
-            {profit?.grossRpm !== null && profit?.grossRpm !== undefined && (
+            {profit?.gross_rpm !== null && profit?.gross_rpm !== undefined && (
               <span className="ml-1.5 text-xs font-normal text-muted tabular-nums">
-                (${profit.grossRpm}/mi)
+                (${profit.gross_rpm.toFixed(2)}/mi)
               </span>
             )}
           </div>
@@ -180,9 +278,9 @@ export function LoadCard({ load, t, onApprove }: Props) {
             </div>
             <div className="flex items-center gap-1.5 text-xs">
               <TrendingUp size={13} className="text-muted" />
-              <span className="text-muted">{t.historicAvg}:</span>
+              <span className="text-muted">Target status:</span>
               <span className="font-semibold text-ink">
-                {profit.historicalLaneAvgRpm !== null ? `$${profit.historicalLaneAvgRpm}/mi` : 'Unknown'}
+                {profit.verdict}
               </span>
             </div>
           </div>
@@ -208,74 +306,103 @@ export function LoadCard({ load, t, onApprove }: Props) {
                 <Fuel size={12} /> {t.fuel}
               </div>
               <div className="mt-2 font-medium text-ink tabular-nums">
-                {money(profit.estFuelCost)}
+                {money(profit.est_fuel_cost)}
               </div>
               <div className="text-[10px] text-muted">
-                {profit.dieselPricePerGal !== null ? `@ $${profit.dieselPricePerGal}/gal` : 'Fuel feed not connected'}
+                {profit.diesel_price_per_gal !== null ? `@ $${profit.diesel_price_per_gal}/gal (US EIA)` : 'Awaiting EIA diesel feed'}
               </div>
             </div>
 
             <div>
-              <div className="text-muted">{t.tollsEst}</div>
+              <div className="text-muted">All-in RPM</div>
               <div className="mt-2 font-medium text-ink tabular-nums">
-                {money(profit.estTollsCost)}
+                {profit.all_in_rpm !== null ? `$${profit.all_in_rpm.toFixed(2)}/mi` : '—'}
+              </div>
+              <div className="text-[10px] text-muted">
+                {profit.total_miles ? `${profit.total_miles} total mi` : '—'}
               </div>
             </div>
 
             <div>
               <div className="text-muted">{t.netEst}</div>
               <div className="mt-2 text-sm font-bold text-ink tabular-nums">
-                {money(profit.netProfit)}
+                {money(profit.net_profit)}
+              </div>
+              <div className="text-[10px] text-muted">
+                {profit.margin_pct !== null ? `${profit.margin_pct}% margin` : '—'}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {fmcsa && (
-        <div className="rounded border border-line bg-surface p-4">
-          <div className="flex items-center justify-between border-b border-line pb-2.5">
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={15} className="text-ink" />
-              <span className="text-xs font-bold uppercase tracking-wide text-ink">
-                {t.brokerVerification}: {fmcsa.legalName}
-              </span>
-            </div>
+      <div className="rounded border border-line bg-surface p-4">
+        <div className="flex items-center justify-between border-b border-line pb-2.5">
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={15} className="text-ink" />
+            <span className="text-xs font-bold uppercase tracking-wide text-ink">
+              {t.brokerVerification}: {fmcsa?.legal_name || load.broker?.name || 'Unassigned Broker'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
             {statusBadge()}
+            {load.broker_id && (
+              <button
+                type="button"
+                onClick={handleVerifyBroker}
+                disabled={verifyingBroker}
+                className="flex items-center gap-1 rounded border border-line bg-surface-card px-2 py-1 text-[11px] font-medium text-muted hover:text-ink disabled:opacity-50"
+                title="Query official FMCSA registry"
+              >
+                <RefreshCw size={11} className={verifyingBroker ? 'opacity-50' : ''} />
+                Verify
+              </button>
+            )}
           </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-3 text-xs md:grid-cols-4">
-            <div>
-              <div className="text-muted">MC / DOT</div>
-              <div className="font-medium text-ink">
-                {fmcsa.mcNumber ?? 'Unknown'} / {fmcsa.dotNumber ?? 'Unknown'}
-              </div>
-            </div>
-            <div>
-              <div className="text-muted">{t.bondStatus}</div>
-              <div className="font-medium text-ink">
-                {fmcsa.bondStatus} {fmcsa.bondAmount !== null ? `($${fmcsa.bondAmount.toLocaleString()})` : ''}
-              </div>
-            </div>
-            <div>
-              <div className="text-muted">{t.safetyRating}</div>
-              <div className="font-medium text-ink">{fmcsa.safetyRating}</div>
-            </div>
-            <div>
-              <div className="text-muted">Source</div>
-              <div className="font-medium text-ink">{fmcsa.source}</div>
-            </div>
-          </div>
-
-          {fmcsa.riskReasons.length > 0 && (
-            <div className="mt-3 space-y-1 rounded border border-line bg-surface-card p-2.5 text-xs text-text-2">
-              {fmcsa.riskReasons.map((reason, idx) => (
-                <div key={idx}>{reason}</div>
-              ))}
-            </div>
-          )}
         </div>
-      )}
+
+        <div className="mt-3 grid grid-cols-2 gap-3 text-xs md:grid-cols-4">
+          <div>
+            <div className="text-muted">MC / DOT</div>
+            <div className="font-medium text-ink">
+              {fmcsa?.mc_number ?? load.broker?.mc_number ?? 'Unknown'} / {fmcsa?.dot_number ?? load.broker?.dot_number ?? 'Unknown'}
+            </div>
+          </div>
+          <div>
+            <div className="text-muted">{t.bondStatus}</div>
+            <div className="font-medium text-ink">
+              {fmcsa?.bond_status ?? 'Unknown'}{' '}
+              {fmcsa?.bond_amount_usd !== null && fmcsa?.bond_amount_usd !== undefined
+                ? `($${fmcsa.bond_amount_usd.toLocaleString()})`
+                : ''}
+            </div>
+          </div>
+          <div>
+            <div className="text-muted">{t.safetyRating}</div>
+            <div className="font-medium text-ink">{fmcsa?.safety_rating || 'None/Unknown'}</div>
+          </div>
+          <div>
+            <div className="text-muted">Provenance</div>
+            <div className="font-medium text-ink truncate" title={fmcsa?.source_endpoint || 'Unchecked'}>
+              {fmcsa?.source_endpoint ? 'Official FMCSA SAFER / L&I' : 'Not verified yet'}
+            </div>
+          </div>
+        </div>
+
+        {fmcsa?.signals && fmcsa.signals.length > 0 && (
+          <div className="mt-3 space-y-1.5 rounded border border-amber-300 bg-amber-50/50 p-2.5 text-xs text-amber-950">
+            <div className="font-bold uppercase text-[10px] tracking-wide text-amber-900">Compliance Signals</div>
+            {fmcsa.signals.map((sig) => (
+              <div key={sig.id} className="flex items-start gap-1.5">
+                <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-700" />
+                <span>
+                  <strong>{sig.title}:</strong> {sig.description}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="rounded border border-line bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
@@ -293,11 +420,10 @@ export function LoadCard({ load, t, onApprove }: Props) {
                   `Regarding ${load.origin_city}, ${load.origin_state} to ${load.destination_city}, ${load.destination_state}.`,
                 );
               }}
-              className={`rounded border px-2.5 py-2.5 text-xs font-medium transition-colors ${
-                draftTab === 'counter'
+              className={`rounded border px-2.5 py-2.5 text-xs font-medium transition-colors ${draftTab === 'counter'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface-card text-text-2 hover:bg-surface-hover'
-              }`}
+                }`}
             >
               {t.counterOffer}
             </button>
@@ -309,11 +435,10 @@ export function LoadCard({ load, t, onApprove }: Props) {
                   `Accepting load ${load.origin_city}, ${load.origin_state} to ${load.destination_city}, ${load.destination_state}.`,
                 );
               }}
-              className={`rounded border px-2.5 py-2.5 text-xs font-medium transition-colors ${
-                draftTab === 'accept'
+              className={`rounded border px-2.5 py-2.5 text-xs font-medium transition-colors ${draftTab === 'accept'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface-card text-text-2 hover:bg-surface-hover'
-              }`}
+                }`}
             >
               {t.acceptOffer}
             </button>

@@ -1,0 +1,21 @@
+{
+  "update_id": 100003,
+  "message": {
+    "message_id": 44,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Alisher"
+    },
+    "chat": {
+      "id": 987654321,
+      "type": "private"
+    },
+    "date": 1732704020,
+    "location": {
+      "latitude": 41.8781,
+      "longitude": -87.6298,
+      "horizontal_accuracy": 15.0
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "update_id": 100002,
+  "message": {
+    "message_id": 43,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Alisher",
+      "username": "alisher_trucker"
+    },
+    "chat": {
+      "id": 987654321,
+      "type": "private"
+    },
+    "date": 1732704010,
+    "photo": [
+      {
+        "file_id": "thumb_file_id_01",
+        "file_unique_id": "u_thumb_01",
+        "file_size": 1500,
+        "width": 90,
+        "height": 120
+      },
+      {
+        "file_id": "highres_file_id_02",
+        "file_unique_id": "u_highres_02",
+        "file_size": 250000,
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "caption": "BOL signed at shipper dock"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FreightExtractionV1",
+  "description": "Structured schema for freight message and rate confirmation extraction. Every field is nullable to prevent fabrication.",
+  "type": "object",
+  "required": [
+    "message_type",
+    "origin",
+    "destination",
+    "equipment",
+    "weight_lbs",
+    "rate_total_usd",
+    "broker",
+    "evidence",
+    "confidence_scores",
+    "needs_review"
+  ],
+  "properties": {
+    "message_type": {
+      "type": "string",
+      "enum": [
+        "load_offer",
+        "rate_confirmation",
+        "load_tender",
+        "check_call_request",
+        "payment_notice",
+        "other"
+      ]
+    },
+    "origin": {
+      "type": ["object", "null"],
+      "properties": {
+        "city": { "type": ["string", "null"] },
+        "state": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+        "postal_code": { "type": ["string", "null"], "pattern": "^[0-9]{5}(-[0-9]{4})?$" },
+        "earliest_time": { "type": ["string", "null"], "format": "date-time" },
+        "latest_time": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "destination": {
+      "type": ["object", "null"],
+      "properties": {
+        "city": { "type": ["string", "null"] },
+        "state": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+        "postal_code": { "type": ["string", "null"], "pattern": "^[0-9]{5}(-[0-9]{4})?$" },
+        "earliest_time": { "type": ["string", "null"], "format": "date-time" },
+        "latest_time": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "intermediate_stops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stop_sequence": { "type": "integer", "minimum": 1 },
+          "stop_type": { "type": "string", "enum": ["pickup", "delivery"] },
+          "city": { "type": ["string", "null"] },
+          "state": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+          "postal_code": { "type": ["string", "null"] },
+          "window_start": { "type": ["string", "null"], "format": "date-time" },
+          "window_end": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "required": ["stop_sequence", "stop_type"],
+        "additionalProperties": false
+      }
+    },
+    "equipment": {
+      "type": ["string", "null"],
+      "enum": [
+        "dry_van",
+        "reefer",
+        "flatbed",
+        "step_deck",
+        "power_only",
+        "box_truck",
+        "hotshot",
+        "other",
+        null
+      ]
+    },
+    "weight_lbs": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 120000
+    },
+    "length_ft": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "commodity": {
+      "type": ["string", "null"]
+    },
+    "temperature_range": {
+      "type": ["object", "null"],
+      "properties": {
+        "min_f": { "type": ["number", "null"] },
+        "max_f": { "type": ["number", "null"] },
+        "unit": { "type": "string", "enum": ["F", "C"] }
+      },
+      "additionalProperties": false
+    },
+    "rate_total_usd": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "rate_per_mile_usd": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "miles": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "broker": {
+      "type": ["object", "null"],
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "mc_number": { "type": ["string", "null"] },
+        "dot_number": { "type": ["string", "null"] },
+        "rep_name": { "type": ["string", "null"] },
+        "rep_email": { "type": ["string", "null"] },
+        "rep_phone": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "reference_numbers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "special_requirements": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "char_start", "char_end", "text_snippet"],
+        "properties": {
+          "field": { "type": "string" },
+          "char_start": { "type": "integer", "minimum": 0 },
+          "char_end": { "type": "integer", "minimum": 0 },
+          "text_snippet": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "confidence_scores": {
+      "type": "object",
+      "properties": {
+        "overall": { "type": "number", "minimum": 0, "maximum": 1 },
+        "origin": { "type": "number", "minimum": 0, "maximum": 1 },
+        "destination": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "equipment": { "type": "number", "minimum": 0, "maximum": 1 },
+        "dates": { "type": "number", "minimum": 0, "maximum": 1 },
+        "broker": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["overall"],
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "needs_review": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

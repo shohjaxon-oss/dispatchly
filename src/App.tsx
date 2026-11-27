@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { LoginPage } from './components/LoginPage';
 import { Sidebar, type NavTab } from './components/Sidebar';
 import { OnboardingView } from './components/OnboardingView';
+import { IngestionInboxView } from './components/IngestionInboxView';
 import { LoadHubView } from './components/LoadHubView';
 import { LoadRadarView } from './components/LoadRadarView';
 import { AIHubView } from './components/AIHubView';
@@ -13,6 +14,7 @@ import { DemoChatWidget } from './demo/DemoChatWidget';
 import { IS_DEMO_MODE } from './lib/env';
 import { Toaster } from 'sonner';
 import { useAuth } from './context/AuthContext';
+import { translations } from './lib/i18n';
 
 export default function App() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -46,8 +48,8 @@ export default function App() {
   return (
     <div
       className={`flex flex-col h-screen w-screen overflow-hidden ${
-        darkMode ? 'dark bg-[#0B0F17] text-slate-100' : 'bg-white text-slate-900'
-      } font-sans`}
+        darkMode ? 'dark' : ''
+      } bg-[var(--color-bg)] text-[var(--color-ink)] font-sans`}
     >
       <DemoBanner />
 
@@ -63,11 +65,18 @@ export default function App() {
           onLogout={logout}
         />
 
-        <main className="flex-1 min-w-0 h-full overflow-hidden flex flex-col bg-slate-50 dark:bg-[#070A0F]">
+        <main className="flex-1 min-w-0 h-full overflow-hidden flex flex-col bg-[var(--color-bg-sub)]">
           {activeTab === 'onboarding' && (
             <OnboardingView
               onGoToLoadHub={() => setActiveTab('load-hub')}
               onGoToSettings={() => setActiveTab('settings')}
+            />
+          )}
+          {activeTab === 'inbox' && (
+            <IngestionInboxView
+              carriers={[]}
+              selectedCarrierId={null}
+              t={translations.en}
             />
           )}
           {activeTab === 'load-hub' && <LoadHubView />}

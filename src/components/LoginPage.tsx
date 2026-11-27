@@ -58,7 +58,7 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
       <div className="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 px-6 lg:px-12 py-6 items-center">
         <div className="max-w-md w-full mx-auto flex flex-col justify-center">
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.2]">
-            YOLBARS — US Freight Dispatch Workstation
+            DISPATCHLY — US Freight Dispatch Workstation
           </h1>
 
           <p className="mt-4 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -81,22 +81,20 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
           <div className="mt-6 flex border-b border-slate-200 dark:border-slate-800 text-sm font-semibold">
             <button
               onClick={() => setMode('login')}
-              className={`pb-2 mr-6 flex items-center gap-1.5 transition-colors ${
-                mode === 'login'
-                  ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
+              className={`pb-2 mr-6 flex items-center gap-1.5 transition-colors ${mode === 'login'
+                ? 'border-b-2 border-[#131B2B] text-[#131B2B] dark:text-[#131B2B]'
+                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
             >
               <LogIn size={15} />
               Sign In
             </button>
             <button
               onClick={() => setMode('register')}
-              className={`pb-2 flex items-center gap-1.5 transition-colors ${
-                mode === 'register'
-                  ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
+              className={`pb-2 flex items-center gap-1.5 transition-colors ${mode === 'register'
+                ? 'border-b-2 border-[#131B2B] text-[#131B2B] dark:text-[#131B2B]'
+                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
             >
               <UserPlus size={15} />
               Register Org
@@ -144,7 +142,7 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="dispatcher@yolbars.local"
+                placeholder="dispatcher@dispatchly.local"
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
             </div>
@@ -166,7 +164,7 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl py-2.5 px-4 text-sm font-semibold transition-all bg-[#1D68FE] hover:bg-[#1554D1] text-white disabled:opacity-50 mt-2"
+              className="w-full rounded-xl py-2.5 px-4 text-sm font-semibold transition-all bg-[#131B2B] hover:bg-[#2a3140] text-white disabled:opacity-50 mt-2"
             >
               {submitting ? 'Authenticating...' : mode === 'login' ? 'Sign In' : 'Create Organization'}
             </button>

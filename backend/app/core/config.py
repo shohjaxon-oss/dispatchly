@@ -79,6 +79,27 @@ class Settings(BaseSettings):
     # ── CORS ─────────────────────────────────────────────────────────────────
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
 
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v: str | list[str]) -> list[str]:
+        """Parse CORS origins from env var which may be JSON list string or comma‑separated."""
+        if isinstance(v, list):
+            return v
+        if isinstance(v, str):
+            v = v.strip()
+            # Try JSON list
+            try:
+                import json
+                parsed = json.loads(v)
+                if isinstance(parsed, list):
+                    return [str(item) for item in parsed]
+            except Exception:
+                pass
+            # Fallback: split on commas and strip brackets
+            v = v.strip("[]")
+            return [origin.strip().strip("'\"") for origin in v.split(",") if origin.strip()]
+        return ["http://localhost:5173", "http://localhost:3000"]
+
     # ── Email ─────────────────────────────────────────────────────────────────
     smtp_host: str = "localhost"
     smtp_port: int = 1025

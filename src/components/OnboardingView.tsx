@@ -83,7 +83,7 @@ export function OnboardingView({ onGoToLoadHub, onGoToSettings }: Props) {
 
           <button
             onClick={onGoToLoadHub}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1D68FE] hover:bg-[#1554D1] text-white text-xs font-semibold transition-colors shrink-0"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#131B2B] hover:bg-[#2a3140] text-white text-xs font-semibold transition-colors shrink-0"
           >
             <Inbox size={14} />
             <span>Open Load Hub</span>

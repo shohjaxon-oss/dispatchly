@@ -24,7 +24,7 @@ export function BrandLogo({
         className="shrink-0"
         aria-hidden="true"
       >
-        <rect x="3" y="3" width="26" height="26" rx="7" fill="#1D68FE" />
+        <rect x="3" y="3" width="26" height="26" rx="7" fill="#202c42" />
         <path
           d="M10 10L16 17.5L22 10M16 17.5V23"
           stroke="#FFFFFF"
@@ -36,9 +36,8 @@ export function BrandLogo({
 
       {!collapsed && showText && (
         <span
-          className={`font-bold tracking-tight text-slate-900 dark:text-white ${
-            size === 'sm' ? 'text-base' : size === 'lg' ? 'text-xl' : 'text-lg'
-          }`}
+          className={`font-bold tracking-tight text-slate-900 dark:text-white ${size === 'sm' ? 'text-base' : size === 'lg' ? 'text-xl' : 'text-lg'
+            }`}
         >
           YOLBARS
         </span>

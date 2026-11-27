@@ -1,0 +1,24 @@
+{
+  "update_id": 100005,
+  "message": {
+    "message_id": 45,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Alisher"
+    },
+    "chat": {
+      "id": 987654321,
+      "type": "private"
+    },
+    "date": 1732704150,
+    "document": {
+      "file_id": "doc_file_id_03",
+      "file_unique_id": "u_doc_03",
+      "file_name": "RateCon_Signed.pdf",
+      "mime_type": "application/pdf",
+      "file_size": 420000
+    },
+    "caption": "Signed RateCon"
+  }
+}

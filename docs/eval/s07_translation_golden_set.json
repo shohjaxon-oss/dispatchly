@@ -1,0 +1,1223 @@
+{
+  "total_cases": 105,
+  "test_cases": [
+    {
+      "id": "eval-001",
+      "category": "status_arrival",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Omborga yetib keldim, appt vaqti 14:00.",
+      "expected_entities": [
+        "appt",
+        "14:00"
+      ]
+    },
+    {
+      "id": "eval-002",
+      "category": "status_arrival",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл на склад, назначение на 08:30.",
+      "expected_entities": [
+        "08:30"
+      ]
+    },
+    {
+      "id": "eval-003",
+      "category": "status_arrival",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Dock 12 ga yetib keldim, kutish boshlandi.",
+      "expected_entities": [
+        "Dock",
+        "12"
+      ]
+    },
+    {
+      "id": "eval-004",
+      "category": "status_arrival",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл на рампу, жду разгрузки.",
+      "expected_entities": []
+    },
+    {
+      "id": "eval-005",
+      "category": "status_loaded",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Yuklandim, seal raqami #984123, jo'nadim.",
+      "expected_entities": [
+        "seal",
+        "984123"
+      ]
+    },
+    {
+      "id": "eval-006",
+      "category": "status_loaded",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Загрузился, номер пломбы 771249, выехал.",
+      "expected_entities": [
+        "771249"
+      ]
+    },
+    {
+      "id": "eval-007",
+      "category": "status_loaded",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Yuklash tugadi, vazn 42,500 lbs, hamma qutilar joyida.",
+      "expected_entities": [
+        "42,500 lbs"
+      ]
+    },
+    {
+      "id": "eval-008",
+      "category": "status_loaded",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Погрузка завершена, общий вес 38,000 lbs, выезжаю.",
+      "expected_entities": [
+        "38,000 lbs"
+      ]
+    },
+    {
+      "id": "eval-009",
+      "category": "status_transit",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "I-80 bo'ylab yo'ldaman, ETA 19:45.",
+      "expected_entities": [
+        "I-80",
+        "19:45"
+      ]
+    },
+    {
+      "id": "eval-010",
+      "category": "status_transit",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "В пути по I-70, расчетное время прибытия 21:00.",
+      "expected_entities": [
+        "I-70",
+        "21:00"
+      ]
+    },
+    {
+      "id": "eval-011",
+      "category": "status_transit",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Yo'ldaman, 350 mil masofa qoldi.",
+      "expected_entities": [
+        "350"
+      ]
+    },
+    {
+      "id": "eval-012",
+      "category": "status_transit",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "В пути, осталось 180 миль до деливери.",
+      "expected_entities": [
+        "180"
+      ]
+    },
+    {
+      "id": "eval-013",
+      "category": "status_delivered",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Yetkazdim, mijoz qabul qildi, POD imzolandi.",
+      "expected_entities": [
+        "POD"
+      ]
+    },
+    {
+      "id": "eval-014",
+      "category": "status_delivered",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Доставил, разгрузили полностью, подписали POD.",
+      "expected_entities": [
+        "POD"
+      ]
+    },
+    {
+      "id": "eval-015",
+      "category": "status_delivered",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Yetkazdim, dock bo'shatildi, BOL rasmini yubordim.",
+      "expected_entities": [
+        "BOL"
+      ]
+    },
+    {
+      "id": "eval-016",
+      "category": "status_delivered",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Доставил груз, получил подписанный BOL с печатью.",
+      "expected_entities": [
+        "BOL"
+      ]
+    },
+    {
+      "id": "eval-017",
+      "category": "detention_claim",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "2 soatdan ortiq kutdim, detention soati  dan boshlanadi.",
+      "expected_entities": [
+        "detention",
+        ""
+      ]
+    },
+    {
+      "id": "eval-018",
+      "category": "detention_claim",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Стою уже 3 часа на рампе, фиксируйте простой по /час.",
+      "expected_entities": [
+        ""
+      ]
+    },
+    {
+      "id": "eval-019",
+      "category": "detention_claim",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Kutish 4 soat bo'ldi, lumper cheki  chiqdi.",
+      "expected_entities": [
+        "lumper",
+        ""
+      ]
+    },
+    {
+      "id": "eval-020",
+      "category": "detention_claim",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Диспетчер, утвердите lumper fee  наличными.",
+      "expected_entities": [
+        "lumper",
+        ""
+      ]
+    },
+    {
+      "id": "eval-021",
+      "category": "delay_breakdown",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "G'ildirak yorildi, ta'mirlash ustasi kelishi 2 soat oladi.",
+      "expected_entities": []
+    },
+    {
+      "id": "eval-022",
+      "category": "delay_breakdown",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Лопнула подушка на трейлере, вызываю сервис, задержка 3 часа.",
+      "expected_entities": []
+    },
+    {
+      "id": "eval-023",
+      "category": "delay_breakdown",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Kechikaman, I-95 da jiddiy avariya va 15 mil tirbandlik.",
+      "expected_entities": [
+        "I-95",
+        "15"
+      ]
+    },
+    {
+      "id": "eval-024",
+      "category": "delay_breakdown",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Опаздываю на деливери из-за метели, закрыли хайвей I-80.",
+      "expected_entities": [
+        "I-80"
+      ]
+    },
+    {
+      "id": "eval-025",
+      "category": "layover_tonu",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Broker yukni bekor qildi, TONU  talab qilamiz.",
+      "expected_entities": [
+        "TONU",
+        ""
+      ]
+    },
+    {
+      "id": "eval-026",
+      "category": "layover_tonu",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Брокер отменил груз на месте, оформляйте TONU .",
+      "expected_entities": [
+        "TONU",
+        ""
+      ]
+    },
+    {
+      "id": "eval-027",
+      "category": "layover_tonu",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Dushanbagacha yuklash bo'lmaydi, layover  yozing.",
+      "expected_entities": [
+        "layover",
+        ""
+      ]
+    },
+    {
+      "id": "eval-028",
+      "category": "layover_tonu",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Склад закрыт на выходные, нужен layover  за сутки.",
+      "expected_entities": [
+        "layover",
+        ""
+      ]
+    },
+    {
+      "id": "eval-029",
+      "category": "scale_weights",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Cat Scale o'lchovi: Steer 11,800 lbs, Drive 33,600 lbs, Trailer 34,100 lbs.",
+      "expected_entities": [
+        "Cat Scale",
+        "11,800 lbs",
+        "33,600 lbs",
+        "34,100 lbs"
+      ]
+    },
+    {
+      "id": "eval-030",
+      "category": "scale_weights",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Взвесился на весах: Gross 79,500 lbs, перегруз по осям.",
+      "expected_entities": [
+        "79,500 lbs"
+      ]
+    },
+    {
+      "id": "eval-031",
+      "category": "scale_weights",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Ortiqcha og'irlik bor, orqa o'q 35,200 lbs ko'rsatdi.",
+      "expected_entities": [
+        "35,200 lbs"
+      ]
+    },
+    {
+      "id": "eval-032",
+      "category": "scale_weights",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Вес в норме, общий вес 78,200 lbs, Scale Ticket olindi.",
+      "expected_entities": [
+        "78,200 lbs",
+        "Scale Ticket"
+      ]
+    },
+    {
+      "id": "eval-033",
+      "category": "reefer_temperature",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Reefer harorati -10 F ga sozlangan, continuous rejimda.",
+      "expected_entities": [
+        "Reefer",
+        "-10 F"
+      ]
+    },
+    {
+      "id": "eval-034",
+      "category": "reefer_temperature",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Рефрижератор работает на -20 C, предрейсовый чек пройден.",
+      "expected_entities": [
+        "-20 C"
+      ]
+    },
+    {
+      "id": "eval-035",
+      "category": "reefer_temperature",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Reefer yonilg'isi tugayapti, 1/4 bak qoldi.",
+      "expected_entities": [
+        "Reefer"
+      ]
+    },
+    {
+      "id": "eval-036",
+      "category": "reefer_temperature",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Температура груза +34 F, совпадает с Rate Con талаблари билан.",
+      "expected_entities": [
+        "+34 F",
+        "Rate Con"
+      ]
+    },
+    {
+      "id": "eval-037",
+      "category": "hos_rest",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "ELD vaqtim tugadi, 10 soatlik dam olish (10hr reset) boshlandi.",
+      "expected_entities": [
+        "ELD",
+        "10hr reset"
+      ]
+    },
+    {
+      "id": "eval-038",
+      "category": "hos_rest",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Заканчиваются часы по HOS, встал на трак-стоп на 10 часов.",
+      "expected_entities": [
+        "HOS",
+        "10"
+      ]
+    },
+    {
+      "id": "eval-039",
+      "category": "hos_rest",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Drive time 45 daqiqa qoldi, eng yaqin Love's ga to'xtayman.",
+      "expected_entities": [
+        "45"
+      ]
+    },
+    {
+      "id": "eval-040",
+      "category": "hos_rest",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Осталось 30 минут вождения, встаю на парковку Pilot.",
+      "expected_entities": [
+        "30"
+      ]
+    },
+    {
+      "id": "eval-041",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Miami, FL, POD signed at 23:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Miami, FL",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-042",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Los Angeles, CA dan Phoenix, AZ ga jo'nadim, appt vaqti 07:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        "Phoenix, AZ",
+        "07:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-043",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Seattle, WA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Seattle, WA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-044",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Nashville, TN, POD signed at 12:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Nashville, TN",
+        "12:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-045",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Chicago, IL dan Dallas, TX ga jo'nadim, appt vaqti 15:15, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Chicago, IL",
+        "Dallas, TX",
+        "15:15",
+        ""
+      ]
+    },
+    {
+      "id": "eval-046",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Atlanta, GA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Atlanta, GA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-047",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Phoenix, AZ, POD signed at 20:30, detention request .",
+      "expected_entities": [
+        "POD",
+        "Phoenix, AZ",
+        "20:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-048",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Seattle, WA dan Denver, CO ga jo'nadim, appt vaqti 23:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Seattle, WA",
+        "Denver, CO",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-049",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Columbus, OH, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Columbus, OH",
+        ""
+      ]
+    },
+    {
+      "id": "eval-050",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Dallas, TX, POD signed at 10:30, detention request .",
+      "expected_entities": [
+        "POD",
+        "Dallas, TX",
+        "10:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-051",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Atlanta, GA dan Miami, FL ga jo'nadim, appt vaqti 12:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Atlanta, GA",
+        "Miami, FL",
+        "12:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-052",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Los Angeles, CA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-053",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Denver, CO, POD signed at 18:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Denver, CO",
+        "18:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-054",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Columbus, OH dan Nashville, TN ga jo'nadim, appt vaqti 20:30, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Columbus, OH",
+        "Nashville, TN",
+        "20:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-055",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Chicago, IL, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Chicago, IL",
+        ""
+      ]
+    },
+    {
+      "id": "eval-056",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Miami, FL, POD signed at 07:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Miami, FL",
+        "07:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-057",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Los Angeles, CA dan Phoenix, AZ ga jo'nadim, appt vaqti 10:30, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        "Phoenix, AZ",
+        "10:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-058",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Seattle, WA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Seattle, WA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-059",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Nashville, TN, POD signed at 15:15, detention request .",
+      "expected_entities": [
+        "POD",
+        "Nashville, TN",
+        "15:15",
+        ""
+      ]
+    },
+    {
+      "id": "eval-060",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Chicago, IL dan Dallas, TX ga jo'nadim, appt vaqti 18:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Chicago, IL",
+        "Dallas, TX",
+        "18:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-061",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Atlanta, GA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Atlanta, GA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-062",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Phoenix, AZ, POD signed at 23:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Phoenix, AZ",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-063",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Seattle, WA dan Denver, CO ga jo'nadim, appt vaqti 07:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Seattle, WA",
+        "Denver, CO",
+        "07:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-064",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Columbus, OH, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Columbus, OH",
+        ""
+      ]
+    },
+    {
+      "id": "eval-065",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Dallas, TX, POD signed at 12:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Dallas, TX",
+        "12:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-066",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Atlanta, GA dan Miami, FL ga jo'nadim, appt vaqti 15:15, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Atlanta, GA",
+        "Miami, FL",
+        "15:15",
+        ""
+      ]
+    },
+    {
+      "id": "eval-067",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Los Angeles, CA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-068",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Denver, CO, POD signed at 20:30, detention request .",
+      "expected_entities": [
+        "POD",
+        "Denver, CO",
+        "20:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-069",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Columbus, OH dan Nashville, TN ga jo'nadim, appt vaqti 23:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Columbus, OH",
+        "Nashville, TN",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-070",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Chicago, IL, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Chicago, IL",
+        ""
+      ]
+    },
+    {
+      "id": "eval-071",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Miami, FL, POD signed at 10:30, detention request .",
+      "expected_entities": [
+        "POD",
+        "Miami, FL",
+        "10:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-072",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Los Angeles, CA dan Phoenix, AZ ga jo'nadim, appt vaqti 12:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        "Phoenix, AZ",
+        "12:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-073",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Seattle, WA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Seattle, WA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-074",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Nashville, TN, POD signed at 18:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Nashville, TN",
+        "18:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-075",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Chicago, IL dan Dallas, TX ga jo'nadim, appt vaqti 20:30, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Chicago, IL",
+        "Dallas, TX",
+        "20:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-076",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Atlanta, GA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Atlanta, GA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-077",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Phoenix, AZ, POD signed at 07:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Phoenix, AZ",
+        "07:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-078",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Seattle, WA dan Denver, CO ga jo'nadim, appt vaqti 10:30, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Seattle, WA",
+        "Denver, CO",
+        "10:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-079",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Columbus, OH, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Columbus, OH",
+        ""
+      ]
+    },
+    {
+      "id": "eval-080",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Dallas, TX, POD signed at 15:15, detention request .",
+      "expected_entities": [
+        "POD",
+        "Dallas, TX",
+        "15:15",
+        ""
+      ]
+    },
+    {
+      "id": "eval-081",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Atlanta, GA dan Miami, FL ga jo'nadim, appt vaqti 18:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Atlanta, GA",
+        "Miami, FL",
+        "18:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-082",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Los Angeles, CA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-083",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Denver, CO, POD signed at 23:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Denver, CO",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-084",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Columbus, OH dan Nashville, TN ga jo'nadim, appt vaqti 07:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Columbus, OH",
+        "Nashville, TN",
+        "07:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-085",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Chicago, IL, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Chicago, IL",
+        ""
+      ]
+    },
+    {
+      "id": "eval-086",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Miami, FL, POD signed at 12:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Miami, FL",
+        "12:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-087",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Los Angeles, CA dan Phoenix, AZ ga jo'nadim, appt vaqti 15:15, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        "Phoenix, AZ",
+        "15:15",
+        ""
+      ]
+    },
+    {
+      "id": "eval-088",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Seattle, WA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Seattle, WA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-089",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Nashville, TN, POD signed at 20:30, detention request .",
+      "expected_entities": [
+        "POD",
+        "Nashville, TN",
+        "20:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-090",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Chicago, IL dan Dallas, TX ga jo'nadim, appt vaqti 23:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Chicago, IL",
+        "Dallas, TX",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-091",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Atlanta, GA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Atlanta, GA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-092",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Phoenix, AZ, POD signed at 10:30, detention request .",
+      "expected_entities": [
+        "POD",
+        "Phoenix, AZ",
+        "10:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-093",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Seattle, WA dan Denver, CO ga jo'nadim, appt vaqti 12:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Seattle, WA",
+        "Denver, CO",
+        "12:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-094",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Columbus, OH, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Columbus, OH",
+        ""
+      ]
+    },
+    {
+      "id": "eval-095",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Dallas, TX, POD signed at 18:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Dallas, TX",
+        "18:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-096",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Atlanta, GA dan Miami, FL ga jo'nadim, appt vaqti 20:30, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Atlanta, GA",
+        "Miami, FL",
+        "20:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-097",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Los Angeles, CA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-098",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Denver, CO, POD signed at 07:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Denver, CO",
+        "07:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-099",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Columbus, OH dan Nashville, TN ga jo'nadim, appt vaqti 10:30, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Columbus, OH",
+        "Nashville, TN",
+        "10:30",
+        ""
+      ]
+    },
+    {
+      "id": "eval-100",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Chicago, IL, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Chicago, IL",
+        ""
+      ]
+    },
+    {
+      "id": "eval-101",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Miami, FL, POD signed at 15:15, detention request .",
+      "expected_entities": [
+        "POD",
+        "Miami, FL",
+        "15:15",
+        ""
+      ]
+    },
+    {
+      "id": "eval-102",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Los Angeles, CA dan Phoenix, AZ ga jo'nadim, appt vaqti 18:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Los Angeles, CA",
+        "Phoenix, AZ",
+        "18:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-103",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "ru",
+      "target_language": "en",
+      "source_text": "Прибыл в Seattle, WA, жду разгрузку, простой превысил 2 часа, требуем .",
+      "expected_entities": [
+        "Seattle, WA",
+        ""
+      ]
+    },
+    {
+      "id": "eval-104",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "en",
+      "target_language": "uz",
+      "source_text": "Delivered load at Nashville, TN, POD signed at 23:00, detention request .",
+      "expected_entities": [
+        "POD",
+        "Nashville, TN",
+        "23:00",
+        ""
+      ]
+    },
+    {
+      "id": "eval-105",
+      "category": "synthetic_dispatch_pair",
+      "source_language": "uz",
+      "target_language": "en",
+      "source_text": "Chicago, IL dan Dallas, TX ga jo'nadim, appt vaqti 07:00, yoqilg'i xarajati .",
+      "expected_entities": [
+        "Chicago, IL",
+        "Dallas, TX",
+        "07:00",
+        ""
+      ]
+    }
+  ]
+}

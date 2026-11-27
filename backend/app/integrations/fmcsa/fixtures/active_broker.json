@@ -1,0 +1,30 @@
+{
+  "content": {
+    "carrier": {
+      "dotNumber": "1234567",
+      "mcNumber": "248762",
+      "legalName": "C.H. ROBINSON COMPANY INC",
+      "dbaName": "CH ROBINSON",
+      "allowedToOperate": "Y",
+      "operatingStatus": "AUTHORIZED",
+      "carrierOperation": "BROKER",
+      "safetyRating": "SATISFACTORY",
+      "telephone": "(952) 937-8500",
+      "phyStreet": "14701 CHARLSON RD",
+      "phyCity": "EDEN PRAIRIE",
+      "phyState": "MN",
+      "phyZipcode": "55347",
+      "insurance": {
+        "form": "BMC-84",
+        "bondAmount": 75000.0,
+        "status": "ACTIVE",
+        "underwriter": "TRAVELERS CASUALTY AND SURETY COMPANY OF AMERICA",
+        "effectiveDate": "2013-10-01"
+      }
+    }
+  },
+  "_provenance": {
+    "source": "https://mobile.fmcsa.dot.gov/qc/services/carriers/1234567",
+    "captured_at": "2026-11-27T12:00:00Z"
+  }
+}

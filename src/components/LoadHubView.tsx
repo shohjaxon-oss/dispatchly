@@ -154,7 +154,7 @@ export function LoadHubView() {
 
           <button
             onClick={() => setIsNewLoadModalOpen(true)}
-            className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+            className="px-4 py-1.5 rounded-lg bg-[var(--color-ink)] hover:opacity-80 text-[var(--color-bg)] text-xs font-semibold flex items-center gap-1.5 transition-opacity"
           >
             <Plus size={14} /> New Load
           </button>
@@ -189,11 +189,10 @@ export function LoadHubView() {
             <button
               key={f.id}
               onClick={() => setStatusFilter(f.id)}
-              className={`px-3 py-1 rounded-full font-semibold transition-all shrink-0 ${
-                statusFilter === f.id
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'
-              }`}
+              className={`px-3 py-1 rounded-full font-semibold transition-all shrink-0 ${statusFilter === f.id
+                ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                }`}
             >
               {f.label}
             </button>
@@ -204,9 +203,23 @@ export function LoadHubView() {
       {/* Loads List / Board */}
       <div className="flex-1 overflow-y-auto p-6">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center h-64 text-slate-400 text-xs">
-            <div className="animate-spin mb-2">⟳</div>
-            Loading active loads...
+          <div className="space-y-0 divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] overflow-hidden">
+            {[1,2,3,4,5].map((i) => (
+              <div key={i} className="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div className="flex items-center gap-3">
+                  <div className="sk h-8 w-8 rounded-full" aria-hidden="true" />
+                  <div className="space-y-1.5">
+                    <div className="sk h-3 w-48" aria-hidden="true" />
+                    <div className="sk h-2.5 w-24" aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="sk h-3 w-16" aria-hidden="true" />
+                  <div className="sk h-4 w-20" aria-hidden="true" />
+                  <div className="sk h-7 w-24 rounded-lg" aria-hidden="true" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : loads.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-slate-400 text-xs space-y-3">
@@ -221,7 +234,7 @@ export function LoadHubView() {
             </p>
             <button
               onClick={() => setIsNewLoadModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5 transition-all"
+              className="px-4 py-2 rounded-lg bg-[var(--color-ink)] hover:opacity-80 text-[var(--color-bg)] font-semibold flex items-center gap-1.5 transition-opacity"
             >
               <Plus size={14} /> Add First Load
             </button>

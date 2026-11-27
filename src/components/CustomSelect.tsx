@@ -23,7 +23,7 @@ export function CustomSelect({
       <div className="relative">
         <select
           {...props}
-          className={`appearance-none w-full bg-white border border-slate-200 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-slate-800 outline-none hover:border-slate-300 focus:border-[#1D68FE] focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer shadow-2xs ${className}`}
+          className={`appearance-none w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[var(--color-ink)] outline-none hover:border-[var(--color-grey)] focus:border-[var(--color-ink)] transition-colors cursor-pointer ${className}`}
         >
           {children}
         </select>

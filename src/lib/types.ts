@@ -136,3 +136,28 @@ export const EQUIPMENT_TYPES = [
 ] as const;
 
 export type EquipmentType = typeof EQUIPMENT_TYPES[number];
+
+export interface ExtractedLoadResult {
+  message_type?: string;
+  origin_city: string;
+  origin_state: string;
+  destination_city: string;
+  destination_state: string;
+  pickup_window?: string;
+  delivery_window?: string;
+  equipment: EquipmentType;
+  weight_lb: number | null;
+  miles: number | null;
+  rate_usd: number | null;
+  commodity: string;
+  broker_name: string;
+  broker_mc: string;
+  confidence: number;
+  confidence_scores: FieldConfidence;
+  source_spans: SourceSpan[];
+  needs_review: boolean;
+  draft_reply_en?: string;
+  counter_reply_en?: string;
+  accept_reply_en?: string;
+}
+

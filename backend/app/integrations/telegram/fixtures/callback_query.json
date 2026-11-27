@@ -1,0 +1,21 @@
+{
+  "update_id": 100006,
+  "callback_query": {
+    "id": "cbq_999888777",
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Alisher"
+    },
+    "message": {
+      "message_id": 40,
+      "chat": {
+        "id": 987654321,
+        "type": "private"
+      },
+      "date": 1732703900,
+      "text": "Yuk: Chicago, IL -> Dallas, TX"
+    },
+    "data": "action:arrived_pickup:load_123"
+  }
+}

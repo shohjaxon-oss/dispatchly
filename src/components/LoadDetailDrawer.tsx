@@ -140,8 +140,8 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-2xl bg-white dark:bg-[#0B0F17] h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-right duration-200">
+    <div className="fixed inset-0 z-50 flex justify-end bg-[var(--color-ink)]/30 animate-backdrop-in">
+      <div className="w-full max-w-2xl bg-[var(--color-bg)] h-full flex flex-col border-l border-[var(--color-border)] animate-drawer-in">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3">
@@ -171,7 +171,7 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                 <button
                   onClick={() => transitionMutation.mutate({ targetStatus: 'negotiating' })}
                   disabled={transitionMutation.isPending}
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all"
+                  className="px-3 py-1.5 rounded-xl bg-[#131B2B] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all"
                 >
                   Start Negotiation <ArrowRight size={13} />
                 </button>
@@ -293,11 +293,10 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
               {load.stops.map((stop) => (
                 <div key={stop.id} className="relative">
                   <div
-                    className={`absolute -left-[31px] top-1 w-4 h-4 rounded-full border-2 bg-white dark:bg-[#0B0F17] flex items-center justify-center text-[9px] font-bold ${
-                      stop.stop_type === 'pickup'
-                        ? 'border-blue-600 text-blue-600'
-                        : 'border-emerald-600 text-emerald-600'
-                    }`}
+                    className={`absolute -left-[31px] top-1 w-4 h-4 rounded-full border-2 bg-white dark:bg-[#0B0F17] flex items-center justify-center text-[9px] font-bold ${stop.stop_type === 'pickup'
+                      ? 'border-blue-600 text-blue-600'
+                      : 'border-emerald-600 text-emerald-600'
+                      }`}
                   >
                     {stop.stop_sequence}
                   </div>
@@ -448,7 +447,7 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                 <button
                   type="submit"
                   disabled={assignMutation.isPending || !selectedDriverId}
-                  className="w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-all disabled:opacity-50"
+                  className="w-full py-2 px-3 rounded-lg bg-[#131B2B] hover:bg-blue-700 text-white font-semibold transition-all disabled:opacity-50"
                 >
                   {assignMutation.isPending ? 'Assigning...' : 'Assign Driver & Equipment'}
                 </button>

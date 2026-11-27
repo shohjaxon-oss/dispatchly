@@ -35,3 +35,42 @@ claims:
   - id: CLAIM-DOMAIN-SERVICES-CRUD
     claim: "Domain services enforce composite tenant isolation, multi-stop routing rules, and optimistic locking"
     test: "backend/tests/unit/test_domain_services.py"
+  - id: CLAIM-INGESTION-SECURITY-AND-DEDUPE
+    claim: "Inbound pipeline verifies tenant tokens, deduplicates identical payloads, and sanitizes HTML to plain text without raw DOM injection"
+    test: "backend/tests/unit/test_ingestion.py"
+  - id: CLAIM-AI-EXTRACTION-GROUNDING
+    claim: "Structured extraction validates character offsets against source text and evaluates against benchmark golden set"
+    test: "backend/tests/unit/test_eval.py"
+  - id: CLAIM-AI-INJECTION-DEFENSE
+    claim: "Sanitizer and extraction engine resist adversarial prompt injection vectors with zero tool access and bounded schemas"
+    test: "backend/tests/unit/test_injection.py"
+  - id: CLAIM-FMCSA-VERIFICATION-ADAPTER
+    claim: "Official FMCSA adapter integrates SAFER, QCMobile, and statutory $75k MAP-21 bond validation with circuit breaker and fail-closed security"
+    test: "backend/tests/unit/test_fmcsa_adapter.py"
+  - id: CLAIM-VERIFICATION-SIGNALS-ENGINE
+    claim: "Broker verification evaluates factual compliance signals and supports auditable supervisor overrides with cryptographic audit log"
+    test: "backend/tests/unit/test_verification_service.py"
+  - id: CLAIM-PROFIT-CALCULATOR-DETERMINISTIC
+    claim: "Profit calculator enforces Decimal arithmetic, monotonicity, objective target comparison, and complete assumption provenance"
+    test: "backend/tests/unit/test_calculator.py"
+  - id: CLAIM-TENANT-LANE-ANALYTICS
+    claim: "Market rate analytics derives percentiles and RPM strictly from tenant historical shipments with minimum sample size threshold (N >= 3)"
+    test: "backend/tests/unit/test_analytics.py"
+  - id: CLAIM-TELEGRAM-BOT-INFRA
+    claim: "Telegram webhook verifies secret token, deduplicates update_id idempotently, and refuses cross-tenant driver bindings"
+    test: "backend/tests/unit/test_telegram_infra.py"
+  - id: CLAIM-DRIVER-LINKING-CONSENT
+    claim: "Driver deep-link tokens are single-use, expire after 48h, are tenant-scoped, and consent can be withdrawn at any time"
+    test: "backend/tests/unit/test_telegram_infra.py"
+  - id: CLAIM-DRIVER-ETA-GEOFENCE
+    claim: "Driver ETA returns 'unavailable' with explicit reason when coordinates or routing data are missing; never fabricates arrival time"
+    test: "backend/tests/unit/test_driver_flows.py"
+  - id: CLAIM-INVOICING-DOCUMENT-GUARD
+    claim: "Load cannot transition to 'invoiced' without at least one confirmed BOL and one confirmed POD document"
+    test: "backend/tests/unit/test_documents.py"
+  - id: CLAIM-TRANSLATION-EVAL
+    claim: "Bilingual freight glossary preserves invariant terms (BOL, POD, TONU, Reefer) and critical entities; check-call scheduler enforces quiet hours (22:00-06:00); broker draft mandates dispatcher review; evaluated against 105-case golden set"
+    test: "backend/tests/unit/test_translation_eval.py"
+  - id: CLAIM-NOTIFICATION-CENTER
+    claim: "Notification center implements versioned event catalog, deduplication within configurable window, timezone-aware quiet hours with critical emergency bypass, digest mode, rate capping (60/hr), and PII sanitization"
+    test: "backend/tests/unit/test_notifications.py"

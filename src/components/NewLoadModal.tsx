@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { X, Sparkles, FileText, Image as ImageIcon, Mic, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { X, Sparkles, FileText, Image as ImageIcon, Mic, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
-import type { CarrierClient } from '../lib/types';
-import { parseFreightMessage, type ExtractedLoadResult } from '../lib/aiParser';
+import type { CarrierClient, ExtractedLoadResult } from '../lib/types';
+import { extractPreview } from '../api/extraction';
 import { createLoad } from '../api/loads';
 import { IS_DEMO_MODE } from '../lib/env';
 
@@ -29,12 +29,24 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
   const [extracted, setExtracted] = useState<ExtractedLoadResult | null>(null);
   const [carrierId, setCarrierId] = useState(selectedCarrierId || carriers[0]?.id || '');
   const [saving, setSaving] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleParse = () => {
-    const res = parseFreightMessage(rawText);
-    setExtracted(res);
+  const handleParse = async () => {
+    if (!rawText.trim()) return;
+    setParsing(true);
+    setParseError(null);
+    try {
+      const res = await extractPreview(rawText);
+      setExtracted(res);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Extraction failed';
+      setParseError(msg);
+    } finally {
+      setParsing(false);
+    }
   };
 
   const handleSave = async () => {
@@ -75,13 +87,13 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
         ],
         rate_items: extracted.rate_usd
           ? [
-              {
-                item_type: 'linehaul',
-                amount: extracted.rate_usd,
-                currency: 'USD',
-                notes: null,
-              },
-            ]
+            {
+              item_type: 'linehaul',
+              amount: extracted.rate_usd,
+              currency: 'USD',
+              notes: null,
+            },
+          ]
           : [],
       });
       onLoadCreated(created.id);
@@ -132,11 +144,10 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
           <div className="flex items-center gap-2 border-b border-line pb-2">
             <button
               onClick={() => setInputMode('paste')}
-              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${
-                inputMode === 'paste'
+              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'paste'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface text-text-2 hover:bg-surface-hover'
-              }`}
+                }`}
             >
               <FileText size={13} />
               {t.inputPaste}
@@ -146,11 +157,10 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
                 setInputMode('ocr');
                 setExtracted(null);
               }}
-              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${
-                inputMode === 'ocr'
+              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'ocr'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface text-text-2 hover:bg-surface-hover'
-              }`}
+                }`}
             >
               <ImageIcon size={13} />
               {t.inputOcr}
@@ -160,11 +170,10 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
                 setInputMode('voice');
                 setExtracted(null);
               }}
-              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${
-                inputMode === 'voice'
+              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'voice'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface text-text-2 hover:bg-surface-hover'
-              }`}
+                }`}
             >
               <Mic size={13} />
               {t.inputVoice}
@@ -199,12 +208,18 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
 
           <button
             onClick={handleParse}
-            disabled={!rawText.trim()}
+            disabled={!rawText.trim() || parsing}
             className="flex w-full items-center justify-center gap-2 rounded bg-ink px-4 py-2.5 font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
           >
-            <Sparkles size={14} />
-            {t.parseWithAi}
+            {parsing ? <Sparkles size={14} className="opacity-60" /> : <Sparkles size={14} />}
+            {parsing ? 'Extracting via AI...' : t.parseWithAi}
           </button>
+
+          {parseError && (
+            <div className="rounded border border-line-dark bg-surface p-2.5 text-xs text-muted">
+              {parseError}
+            </div>
+          )}
 
           {extracted && (
             <div className="rounded border border-line bg-surface p-4">

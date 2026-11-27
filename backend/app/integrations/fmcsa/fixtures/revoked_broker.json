@@ -1,0 +1,30 @@
+{
+  "content": {
+    "carrier": {
+      "dotNumber": "7654321",
+      "mcNumber": "999888",
+      "legalName": "EXPRESS FREIGHT SCAM LLC",
+      "dbaName": null,
+      "allowedToOperate": "N",
+      "operatingStatus": "REVOKED",
+      "carrierOperation": "BROKER",
+      "safetyRating": "NONE",
+      "telephone": "(555) 019-9999",
+      "phyStreet": "100 FAKE ST",
+      "phyCity": "CHICAGO",
+      "phyState": "IL",
+      "phyZipcode": "60601",
+      "insurance": {
+        "form": "BMC-84",
+        "bondAmount": 75000.0,
+        "status": "INACTIVE",
+        "underwriter": null,
+        "effectiveDate": "2020-01-01"
+      }
+    }
+  },
+  "_provenance": {
+    "source": "https://mobile.fmcsa.dot.gov/qc/services/carriers/7654321",
+    "captured_at": "2026-11-27T12:00:00Z"
+  }
+}

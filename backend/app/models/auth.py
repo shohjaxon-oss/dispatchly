@@ -5,8 +5,8 @@ from __future__ import annotations
 import uuid
 
 from sqlalchemy import Boolean, ForeignKey, String, Text
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import Uuid
 
 from app.db.base import Base, SoftDeleteMixin, TimestampMixin, UUIDMixin
 
@@ -52,13 +52,13 @@ class Membership(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "membership"
 
     user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("user_account.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     organization_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("organization.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
