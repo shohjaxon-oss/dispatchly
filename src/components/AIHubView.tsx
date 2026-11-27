@@ -11,7 +11,7 @@ export function AIHubView() {
         <div className="flex items-center gap-2">
           <Sparkles className="text-primary" size={20} />
           <h1 className="text-2xl font-bold tracking-tight text-ink">
-            YOLBARS AI Extraction &amp; Copilot
+            Dispatchly AI Extraction &amp; Copilot
           </h1>
         </div>
         <p className="text-sm text-muted">

@@ -87,7 +87,7 @@ export function SupervisorPanel({
   ];
 
   const generateReportText = () => {
-    return `=== YOLBARS — SHIFT OPERATIONS REPORT ===
+    return `=== DISPATCHLY — SHIFT OPERATIONS REPORT ===
 Date: ${new Date().toISOString().slice(0, 10)} · Shift: 17:00–03:00 (EST)
 
 1. SUMMARY:

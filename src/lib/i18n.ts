@@ -102,7 +102,7 @@ export interface Dict {
 
 const dict: Record<Lang, Dict> = {
   uz: {
-    appName: 'YOLBARS',
+    appName: 'Dispatchly',
     tagline: 'AQSh yuk tashuvchi BPO AI ish stoli',
     search: 'Qidirish',
     searchPlaceholder: 'Yuk, broker, shahar, MC...',
@@ -218,7 +218,7 @@ const dict: Record<Lang, Dict> = {
     close: 'Yopish',
   },
   ru: {
-    appName: 'YOLBARS',
+    appName: 'Dispatchly',
     tagline: 'AI рабочее место диспетчера BPO для рынка США',
     search: 'Поиск',
     searchPlaceholder: 'Груз, брокер, город, MC...',
@@ -334,7 +334,7 @@ const dict: Record<Lang, Dict> = {
     close: 'Закрыть',
   },
   en: {
-    appName: 'YOLBARS',
+    appName: 'Dispatchly',
     tagline: 'US Trucking AI Dispatch Copilot for BPO Teams',
     search: 'Search',
     searchPlaceholder: 'Load, broker, lane, MC#...',

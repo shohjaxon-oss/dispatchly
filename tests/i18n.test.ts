@@ -25,9 +25,9 @@ describe('i18n completeness across uz/ru/en', () => {
     }
   });
 
-  it('has no empty translation strings and uses YOLBARS brand', () => {
+  it('has no empty translation strings and uses Dispatchly brand', () => {
     for (const lang of LANGS) {
-      expect(translations[lang].appName).toBe('YOLBARS');
+      expect(translations[lang].appName).toBe('Dispatchly');
       const keys = flattenKeys(translations[lang] as unknown as Record<string, unknown>);
       expect(keys.length).toBeGreaterThan(50);
     }

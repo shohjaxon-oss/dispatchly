@@ -6,27 +6,25 @@ export default {
     extend: {
       colors: {
         // ── 3-colour token system ─────────────────────────────────────────
-        // Use these everywhere. Only Sonner toasts may use other colours.
+        // Exactly 3 colours: white (#FFFFFF), ink (#131B2B), grey (#7D8798).
+        // Dark mode inverts white and #131B2B; grey remains unchanged.
         bg: {
           DEFAULT: 'var(--color-bg)',
           sub: 'var(--color-bg-sub)',
         },
         ink: {
           DEFAULT: 'var(--color-ink)',
-          // Legacy aliases kept so existing code doesn't break:
-          900: '#202C42',
-          800: '#202C42',
-          700: '#202C42',
-          600: '#202C42',
-          500: '#202C42',
+          900: '#131B2B',
+          800: '#131B2B',
+          700: '#131B2B',
+          600: '#131B2B',
+          500: '#131B2B',
         },
         grey: 'var(--color-grey)',
         border: 'var(--color-border)',
         hover: 'var(--color-hover)',
         active: 'var(--color-active)',
 
-        // ── Alias map for legacy utility classes in existing components ────
-        // (keeps existing code compiling; colour resolves to token)
         surface: {
           DEFAULT: 'var(--color-bg-sub)',
           card:    'var(--color-bg)',
@@ -40,30 +38,40 @@ export default {
         muted:    'var(--color-grey)',
         'text-2': 'var(--color-grey)',
 
-        // Legacy brand colours — kept so existing classNames don't error
-        // but new code should NOT use these.
         brand: {
-          blue:       '#202C42',
-          'blue-hover':'#202C42',
+          blue:       '#131B2B',
+          'blue-hover':'#131B2B',
           'blue-light':'var(--color-active)',
           'blue-subtle':'var(--color-hover)',
-          dark:       '#202C42',
+          dark:       '#131B2B',
           gray:       '#7D8798',
           lightgray:  '#7D8798',
           border:     'var(--color-border)',
           card:       'var(--color-bg)',
           bg:         'var(--color-bg-sub)',
-          green:      '#202C42',
+          green:      '#131B2B',
           'green-light':'var(--color-active)',
         },
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: [
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
+        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },
-      // No shadow tokens — shadows are forbidden
       boxShadow: {
         none: 'none',
+        sm:   'none',
+        DEFAULT: 'none',
+        md:   'none',
+        lg:   'none',
+        xl:   'none',
+        '2xl':'none',
       },
     },
   },

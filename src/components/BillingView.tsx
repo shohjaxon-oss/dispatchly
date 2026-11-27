@@ -6,7 +6,7 @@ export function BillingView() {
     <div className="flex-1 max-w-4xl mx-auto w-full px-6 py-8 space-y-6 select-none overflow-y-auto">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          YOLBARS Billing
+          Dispatchly Billing
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Subscription plans, seat limits, and payment entitlements

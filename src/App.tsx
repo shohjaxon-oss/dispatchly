@@ -43,7 +43,7 @@ export default function App() {
     );
   }
 
-  const userEmail = user?.email || (IS_DEMO_MODE ? 'demo@yolbars.local' : 'dispatcher@yolbars.local');
+  const userEmail = user?.email || (IS_DEMO_MODE ? 'demo@dispatchly.local' : 'dispatcher@dispatchly.local');
 
   return (
     <div

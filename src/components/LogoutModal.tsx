@@ -17,7 +17,7 @@ export function LogoutModal({ isOpen, onClose, onConfirm }: Props) {
             <LogOut size={18} className="text-[var(--color-ink)]" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[var(--color-ink)]">Sign out of YOLBARS?</h3>
+            <h3 className="text-sm font-bold text-[var(--color-ink)]">Sign out of Dispatchly?</h3>
             <p className="text-xs text-[var(--color-grey)] mt-0.5">
               Are you sure you want to end your active dispatch session?
             </p>

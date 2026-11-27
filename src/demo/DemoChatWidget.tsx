@@ -43,7 +43,7 @@ export function DemoChatWidget() {
             <div className="flex items-center gap-2">
               <BrandLogo size="sm" showText={false} />
               <span className="text-xs font-bold text-slate-900 dark:text-white">
-                YOLBARS Demo Assistant
+                Dispatchly Demo Assistant
               </span>
             </div>
             <button

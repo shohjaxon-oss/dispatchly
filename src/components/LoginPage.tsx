@@ -41,13 +41,13 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
   };
 
   return (
-    <div className="flex-1 bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col font-sans">
-      <header className="w-full flex items-center justify-between px-8 py-5 border-b border-transparent">
+    <div className="flex-1 bg-[var(--color-bg)] text-[var(--color-ink)] flex flex-col font-sans">
+      <header className="w-full flex items-center justify-between px-8 py-5 border-b border-[var(--color-border)]">
         <BrandLogo size="md" />
 
         <button
           onClick={onToggleDarkMode}
-          className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="p-2 text-[var(--color-grey)] hover:text-[var(--color-ink)] rounded-full hover:bg-[var(--color-hover)] transition-colors"
           title="Toggle theme"
           aria-label="Toggle theme"
         >
@@ -57,44 +57,46 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
 
       <div className="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 px-6 lg:px-12 py-6 items-center">
         <div className="max-w-md w-full mx-auto flex flex-col justify-center">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.2]">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-ink)] leading-[1.2]">
             DISPATCHLY — US Freight Dispatch Workstation
           </h1>
 
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="mt-4 text-sm text-[var(--color-grey)] leading-relaxed">
             AI-assisted freight intake, broker verification, and driver coordination for US-freight dispatch teams.
           </p>
 
           <div
             data-testid="auth-not-connected"
-            className="mt-6 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4 space-y-2"
+            className="mt-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-sub)] p-4 space-y-2"
           >
-            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-xs">
+            <div className="flex items-center gap-2 text-[var(--color-ink)] font-bold text-xs">
               <Lock size={14} aria-hidden="true" />
               <span>Sign-in not connected yet</span>
             </div>
-            <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+            <p className="text-[11px] text-[var(--color-grey)] leading-relaxed">
               Step 02–03 FastAPI backend on localhost:8000. Connect your server to authenticate live.
             </p>
           </div>
 
-          <div className="mt-6 flex border-b border-slate-200 dark:border-slate-800 text-sm font-semibold">
+          <div className="mt-6 flex border-b border-[var(--color-border)] text-sm font-semibold">
             <button
               onClick={() => setMode('login')}
-              className={`pb-2 mr-6 flex items-center gap-1.5 transition-colors ${mode === 'login'
-                ? 'border-b-2 border-[#131B2B] text-[#131B2B] dark:text-[#131B2B]'
-                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
+              className={`pb-2 mr-6 flex items-center gap-1.5 transition-colors ${
+                mode === 'login'
+                  ? 'border-b-2 border-[var(--color-ink)] text-[var(--color-ink)]'
+                  : 'text-[var(--color-grey)] hover:text-[var(--color-ink)]'
+              }`}
             >
               <LogIn size={15} />
               Sign In
             </button>
             <button
               onClick={() => setMode('register')}
-              className={`pb-2 flex items-center gap-1.5 transition-colors ${mode === 'register'
-                ? 'border-b-2 border-[#131B2B] text-[#131B2B] dark:text-[#131B2B]'
-                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
+              className={`pb-2 flex items-center gap-1.5 transition-colors ${
+                mode === 'register'
+                  ? 'border-b-2 border-[var(--color-ink)] text-[var(--color-ink)]'
+                  : 'text-[var(--color-grey)] hover:text-[var(--color-ink)]'
+              }`}
             >
               <UserPlus size={15} />
               Register Org
@@ -105,7 +107,7 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-[var(--color-ink)] mb-1">
                     Full Name
                   </label>
                   <input
@@ -114,11 +116,11 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Alisher Navoiy"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                    className="w-full rounded-xl border border-[var(--color-border)] px-4 py-2 text-sm bg-[var(--color-bg)] text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-[var(--color-ink)] mb-1">
                     Organization Name
                   </label>
                   <input
@@ -127,14 +129,14 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
                     placeholder="Samarkand Freight Logistics"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                    className="w-full rounded-xl border border-[var(--color-border)] px-4 py-2 text-sm bg-[var(--color-bg)] text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)]"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[var(--color-ink)] mb-1">
                 Work Email
               </label>
               <input
@@ -143,12 +145,12 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="dispatcher@dispatchly.local"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="w-full rounded-xl border border-[var(--color-border)] px-4 py-2 text-sm bg-[var(--color-bg)] text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[var(--color-ink)] mb-1">
                 Password
               </label>
               <input
@@ -157,39 +159,39 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="w-full rounded-xl border border-[var(--color-border)] px-4 py-2 text-sm bg-[var(--color-bg)] text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl py-2.5 px-4 text-sm font-semibold transition-all bg-[#131B2B] hover:bg-[#2a3140] text-white disabled:opacity-50 mt-2"
+              className="w-full rounded-xl py-2.5 px-4 text-sm font-semibold transition-opacity bg-[var(--color-ink)] text-[var(--color-bg)] hover:opacity-85 disabled:opacity-50 mt-2"
             >
-              {submitting ? 'Authenticating...' : mode === 'login' ? 'Sign In' : 'Create Organization'}
+              {submitting ? 'Authenticating…' : mode === 'login' ? 'Sign In' : 'Create Organization'}
             </button>
           </form>
         </div>
 
-        <div className="w-full h-full min-h-[420px] rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 flex flex-col justify-center">
+        <div className="w-full h-full min-h-[420px] rounded-3xl bg-[var(--color-bg-sub)] border border-[var(--color-border)] p-8 flex flex-col justify-center">
           <div className="max-w-md mx-auto space-y-4">
-            <span className="inline-block px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#1D68FE] text-[11px] font-bold uppercase tracking-wider">
+            <span className="inline-block px-2.5 py-1 rounded-full bg-[var(--color-active)] text-[var(--color-ink)] text-[11px] font-bold uppercase tracking-wider border border-[var(--color-border)]">
               Platform Status
             </span>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-[var(--color-ink)]">
               Domain Model &amp; Live API (Step 03)
             </h2>
-            <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <ul className="space-y-2.5 text-xs text-[var(--color-grey)]">
               <li className="flex items-start gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">Live Backend:</span>
+                <span className="font-bold text-[var(--color-ink)]">Live Backend:</span>
                 <span>FastAPI + PostgreSQL, 10 tenant-isolated domain tables, state machine transitions.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">Real Auth:</span>
+                <span className="font-bold text-[var(--color-ink)]">Real Auth:</span>
                 <span>JWT access &amp; refresh token flow, RFC 6238 TOTP MFA, RBAC permissions.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">Zero Fake Data:</span>
+                <span className="font-bold text-[var(--color-ink)]">Zero Fake Data:</span>
                 <span>Removed all mock data from localStorage; all data backed by REST API.</span>
               </li>
             </ul>

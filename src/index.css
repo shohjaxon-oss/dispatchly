@@ -3,30 +3,30 @@
 @tailwind utilities;
 
 /* ============================================================
-   YOLBARS DESIGN TOKENS — 3-colour system
-   Light: bg=#FFFFFF, ink=#202C42, grey=#7D8798
-   Dark:  bg=#202C42, ink=#FFFFFF, grey=#7D8798 (unchanged)
+   DISPATCHLY DESIGN TOKENS — 3-colour system
+   Light: bg=#FFFFFF, ink=#131B2B, grey=#7D8798
+   Dark:  bg=#131B2B, ink=#FFFFFF, grey=#7D8798 (unchanged)
    ============================================================ */
 
 @layer base {
   :root {
     --color-bg:      #FFFFFF;
-    --color-bg-sub:  #F4F5F7;
-    --color-ink:     #202C42;
+    --color-bg-sub:  #F7F8FA;
+    --color-ink:     #131B2B;
     --color-grey:    #7D8798;
-    --color-border:  rgba(32, 44, 66, 0.12);
-    --color-hover:   rgba(32, 44, 66, 0.05);
-    --color-active:  rgba(32, 44, 66, 0.08);
+    --color-border:  rgba(19, 27, 43, 0.12);
+    --color-hover:   rgba(19, 27, 43, 0.05);
+    --color-active:  rgba(19, 27, 43, 0.08);
   }
 
   .dark {
-    --color-bg:      #202C42;
-    --color-bg-sub:  #18233A;
+    --color-bg:      #131B2B;
+    --color-bg-sub:  #0C111C;
     --color-ink:     #FFFFFF;
     --color-grey:    #7D8798;
-    --color-border:  rgba(255, 255, 255, 0.10);
+    --color-border:  rgba(255, 255, 255, 0.12);
     --color-hover:   rgba(255, 255, 255, 0.05);
-    --color-active:  rgba(255, 255, 255, 0.09);
+    --color-active:  rgba(255, 255, 255, 0.08);
   }
 
   html {
@@ -61,7 +61,7 @@
 
 /* ============================================================
    GLOBAL TRANSITIONS — colour only, 200ms
-   NO box-shadow, NO transform/scale in this rule
+   NO box-shadow, NO transform/scale
    ============================================================ */
 *, *::before, *::after {
   transition-property: background-color, border-color, color, fill, stroke, opacity;
@@ -80,6 +80,60 @@ input, select, textarea, canvas, svg, polyline, path, .leaflet-tile {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
   }
+}
+
+/* ============================================================
+   SONNER TOAST OVERRIDES
+   - NO box-shadow!
+   - Success toast: white & gray ONLY, never green!
+   - Error/Warning toast: red allowed (#DC2626)
+   ============================================================ */
+[data-sonner-toaster] [data-sonner-toast] {
+  box-shadow: none !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 10px !important;
+  font-family: inherit !important;
+}
+
+/* Success toast: white background, ink text, grey border & icon */
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  background: var(--color-bg) !important;
+  color: var(--color-ink) !important;
+  border-color: var(--color-border) !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] {
+  color: var(--color-grey) !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-close-button] {
+  color: var(--color-grey) !important;
+  background: transparent !important;
+}
+
+/* Error toast: red allowed per prompt */
+[data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  background: var(--color-bg) !important;
+  color: #DC2626 !important;
+  border-color: #DC2626 !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon] {
+  color: #DC2626 !important;
+}
+
+/* Warning toast: red / warning red allowed per prompt */
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
+  background: var(--color-bg) !important;
+  color: #DC2626 !important;
+  border-color: #DC2626 !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"] [data-icon] {
+  color: #DC2626 !important;
+}
+
+/* Info toast: token colours */
+[data-sonner-toaster] [data-sonner-toast][data-type="info"] {
+  background: var(--color-bg) !important;
+  color: var(--color-ink) !important;
+  border-color: var(--color-border) !important;
 }
 
 /* ============================================================
@@ -103,7 +157,7 @@ input, select, textarea, canvas, svg, polyline, path, .leaflet-tile {
 }
 
 /* ============================================================
-   PAGE / ROUTE TRANSITION — fade + 8px translate max
+   PAGE / ROUTE TRANSITION — fade + 6px translate max
    ============================================================ */
 @keyframes pageFadeIn {
   from { opacity: 0; transform: translateY(6px); }

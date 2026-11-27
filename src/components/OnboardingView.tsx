@@ -11,7 +11,7 @@ export function OnboardingView({ onGoToLoadHub, onGoToSettings }: Props) {
     <div className="flex-1 overflow-y-auto px-8 py-8 space-y-8 max-w-5xl mx-auto w-full select-none">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Welcome to YOLBARS
+          Welcome to Dispatchly
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Workspace setup and integration status

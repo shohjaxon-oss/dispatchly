@@ -58,7 +58,7 @@ function walk(targetPath) {
   }
 }
 
-console.log('--- YOLBARS Truth & Brand Guard Check ---');
+console.log('--- Dispatchly Truth & Brand Guard Check ---');
 for (const target of TARGETS) {
   walk(path.resolve(target));
 }

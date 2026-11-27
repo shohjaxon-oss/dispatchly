@@ -464,7 +464,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
               <li>Pochtangiz sozlamalariga kiring (Gmail: <em>Settings → Forwarding and POP/IMAP</em>).</li>
               <li>Yuqoridagi noyob manzilni yangi Forwarding manzil sifatida qo'shing.</li>
               <li>Broker emaillari (masalan TQL, CH Robinson) uchun filtrlash qoidasi yarating va avtomatik forward qiling.</li>
-              <li>Xabarlar bir necha soniya ichida YOLBARS Qabul Markazida paydo bo'ladi.</li>
+              <li>Xabarlar bir necha soniya ichida Dispatchly Qabul Markazida paydo bo'ladi.</li>
             </ol>
           </div>
         </div>
