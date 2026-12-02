@@ -74,3 +74,24 @@ claims:
   - id: CLAIM-NOTIFICATION-CENTER
     claim: "Notification center implements versioned event catalog, deduplication within configurable window, timezone-aware quiet hours with critical emergency bypass, digest mode, rate capping (60/hr), and PII sanitization"
     test: "backend/tests/unit/test_notifications.py"
+  - id: CLAIM-GLOBAL-SEARCH
+    claim: "Global search executes tenant-scoped multi-entity lookup with viewer-role rate/document masking and zero full-table-scan plans"
+    test: "backend/tests/unit/test_search.py"
+  - id: CLAIM-INVOICING-PACKETS
+    claim: "Invoicing enforces gap-free race-safe numbering, deterministic PDF snapshots, Step 07 BOL+POD packet completeness, null-on-missing accessorial math, and full status audit logs"
+    test: "backend/tests/unit/test_invoicing.py"
+  - id: CLAIM-COMPLIANCE-VAULT
+    claim: "Compliance vault requires human confirmation before triggering offset expiry reminders, gates driver credentials off by default, and validates onboarding packet completeness"
+    test: "backend/tests/unit/test_compliance.py"
+  - id: CLAIM-RADAR-SCORECARDS
+    claim: "Saved lane radar evaluates strictly tenant-owned loads with explanation reasons, and broker scorecards compute tenant-history metrics with explicit insufficient_data states"
+    test: "backend/tests/unit/test_radar_scorecards.py"
+  - id: CLAIM-NEXT-LOAD-ASSISTANT
+    claim: "Next-load assistant ranks tenant unassigned loads deterministically with explicit assumptions, sets hos_evaluated=false with visible HOS disclaimer, and only creates drafts"
+    test: "backend/tests/unit/test_next_load.py"
+  - id: CLAIM-GROUNDED-ASSISTANT
+    claim: "Grounded assistant restricts to read-only allow-listed tools, passes 105-question uz/ru/en eval, blocks prompt injections, and refuses answers without tool citations"
+    test: "backend/tests/unit/test_assistant_eval.py"
+  - id: CLAIM-PUBLIC-API-WEBHOOKS
+    claim: "Public API enforces 100% route scope matrix, stores hashed keys without log leaks, validates webhook URLs against SSRF/DNS rebinding, and verifies HMAC replay signatures"
+    test: "backend/tests/unit/test_public_api.py"

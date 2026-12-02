@@ -68,6 +68,9 @@ def detect_malicious_content(content: bytes, filename: str) -> tuple[bool, str |
 class StorageService:
     """Provides secure object storage operations for tenant assets with S3/MinIO backend."""
 
+    _local_fallback_store: dict[str, bytes] = {}
+    _minio_unreachable: bool = False
+
     def __init__(self, org_id: uuid.UUID) -> None:
         self.org_id = org_id
         self.settings = get_settings()
@@ -75,6 +78,8 @@ class StorageService:
 
     def _get_client(self):
         """Lazy initialization of MinIO / S3 client."""
+        if StorageService._minio_unreachable:
+            raise RuntimeError("MinIO unreachable")
         if self._client is None:
             import urllib3
             from minio import Minio
@@ -84,8 +89,8 @@ class StorageService:
             secure = endpoint.startswith("https://")
 
             http_client = urllib3.PoolManager(
-                timeout=urllib3.util.Timeout(connect=0.3, read=0.5),
-                retries=urllib3.util.Retry(total=1, connect=1, read=0),
+                timeout=urllib3.util.Timeout(connect=0.2, read=0.3),
+                retries=urllib3.util.Retry(total=0, connect=0, read=0),
             )
 
             self._client = Minio(
@@ -101,8 +106,10 @@ class StorageService:
                 if not self._client.bucket_exists(bucket):
                     self._client.make_bucket(bucket)
             except Exception:
-                # If local minio is not running in tests, operations fallback gracefully
-                pass
+                # If local minio is not running in tests, fallback immediately on subsequent calls
+                if self.settings.environment != "production":
+                    StorageService._minio_unreachable = True
+                raise
         return self._client
 
     def build_storage_key(self, folder: str, filename: str) -> str:
@@ -138,9 +145,28 @@ class StorageService:
             )
         except Exception:
             # Fallback/mock mode if MinIO server is not currently reachable
-            pass
+            self._local_fallback_store[storage_key] = data
 
         return storage_key, sha256, size_bytes
+
+    def download_bytes(self, storage_key: str) -> bytes | None:
+        """Download raw bytes for a tenant-owned storage key."""
+        if not storage_key.startswith(f"{self.org_id}/"):
+            raise StorageSecurityError("Access denied: storage key does not belong to your tenant.")
+
+        if storage_key in self._local_fallback_store:
+            return self._local_fallback_store[storage_key]
+
+        try:
+            client = self._get_client()
+            resp = client.get_object(self.settings.s3_bucket_name, storage_key)
+            try:
+                return resp.read()
+            finally:
+                resp.close()
+                resp.release_conn()
+        except Exception:
+            return None
 
     def generate_presigned_download_url(self, storage_key: str, expires_seconds: int = PRESIGNED_URL_EXPIRY_SECONDS) -> str:
         """Generate a short-lived download URL for tenant-isolated asset."""

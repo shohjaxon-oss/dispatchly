@@ -149,7 +149,7 @@ export function BrokersModal({ isOpen, onClose }: Props) {
                   <div key={b.id} className="p-3 bg-[var(--color-bg)] flex justify-between items-center">
                     <div>
                       <div className="font-bold text-[var(--color-ink)]">{b.name}</div>
-                      <div className="text-[11px] text-[var(--color-grey)] font-mono">
+                      <div className="text-[11px] text-[var(--color-grey)] font-normal">
                         {b.mc_number || 'No MC'} • Contacts: {b.contacts?.length || 0}
                       </div>
                     </div>

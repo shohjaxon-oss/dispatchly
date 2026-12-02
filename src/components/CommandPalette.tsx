@@ -246,7 +246,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
               <X className="w-4 h-4" />
             </button>
           )}
-          <span className="text-[11px] font-mono text-[var(--color-grey)] border border-[var(--color-grey)] px-1.5 py-0.5 rounded">
+          <span className="text-[11px] font-normal text-[var(--color-grey)] border border-[var(--color-grey)] px-1.5 py-0.5 rounded">
             ESC
           </span>
         </div>
@@ -279,24 +279,21 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                     key={action.id}
                     onClick={() => handleSelect(idx)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                      isSelected
+                    className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                         ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                         : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <ArrowRight
-                        className={`w-4 h-4 flex-shrink-0 ${
-                          isSelected ? 'text-[var(--color-bg)]' : 'text-[var(--color-grey)]'
-                        }`}
+                        className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-[var(--color-bg)]' : 'text-[var(--color-grey)]'
+                          }`}
                       />
                       <div className="min-w-0 truncate">
                         <div className="font-medium truncate">{action.title}</div>
                         <div
-                          className={`text-[11px] truncate ${
-                            isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                          }`}
+                          className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                            }`}
                         >
                           {action.subtitle}
                         </div>
@@ -334,20 +331,18 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`load-${load.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                          isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {getEntityIcon('load')}
                           <div className="min-w-0 truncate">
                             <div className="font-medium truncate">{load.title}</div>
                             <div
-                              className={`text-[11px] truncate ${
-                                isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                              }`}
+                              className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                                }`}
                             >
                               {load.subtitle}
                             </div>
@@ -377,20 +372,18 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`broker-${broker.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                          isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {getEntityIcon('broker')}
                           <div className="min-w-0 truncate">
                             <div className="font-medium truncate">{broker.title}</div>
                             <div
-                              className={`text-[11px] truncate ${
-                                isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                              }`}
+                              className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                                }`}
                             >
                               {broker.subtitle}
                             </div>
@@ -420,20 +413,18 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`carrier-${carrier.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                          isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {getEntityIcon('carrier')}
                           <div className="min-w-0 truncate">
                             <div className="font-medium truncate">{carrier.title}</div>
                             <div
-                              className={`text-[11px] truncate ${
-                                isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                              }`}
+                              className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                                }`}
                             >
                               {carrier.subtitle}
                             </div>
@@ -463,20 +454,18 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`driver-${driver.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                          isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {getEntityIcon('driver')}
                           <div className="min-w-0 truncate">
                             <div className="font-medium truncate">{driver.title}</div>
                             <div
-                              className={`text-[11px] truncate ${
-                                isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                              }`}
+                              className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                                }`}
                             >
                               {driver.subtitle}
                             </div>
@@ -506,20 +495,18 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`message-${msg.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                          isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {getEntityIcon('message')}
                           <div className="min-w-0 truncate">
                             <div className="font-medium truncate">{msg.title}</div>
                             <div
-                              className={`text-[11px] truncate ${
-                                isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                              }`}
+                              className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                                }`}
                             >
                               {msg.subtitle}
                             </div>
@@ -549,20 +536,18 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`document-${doc.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${
-                          isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {getEntityIcon('document')}
                           <div className="min-w-0 truncate">
                             <div className="font-medium truncate">{doc.title}</div>
                             <div
-                              className={`text-[11px] truncate ${
-                                isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
-                              }`}
+                              className={`text-[11px] truncate ${isSelected ? 'text-[var(--color-bg)] opacity-80' : 'text-[var(--color-grey)]'
+                                }`}
                             >
                               {doc.subtitle}
                             </div>
@@ -584,13 +569,13 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
         <div className="px-4 py-2 border-t border-[var(--color-grey)] bg-[var(--color-bg-sub)] flex items-center justify-between text-[11px] text-[var(--color-grey)]">
           <div className="flex items-center gap-3">
             <span>
-              <strong className="font-mono text-[var(--color-ink)]">↑↓</strong> Navigate
+              <strong className="font-normal text-[var(--color-ink)]">↑↓</strong> Navigate
             </span>
             <span>
-              <strong className="font-mono text-[var(--color-ink)]">↵</strong> Select
+              <strong className="font-normal text-[var(--color-ink)]">↵</strong> Select
             </span>
             <span>
-              <strong className="font-mono text-[var(--color-ink)]">ESC</strong> Close
+              <strong className="font-normal text-[var(--color-ink)]">ESC</strong> Close
             </span>
           </div>
           <div className="text-[10px]">

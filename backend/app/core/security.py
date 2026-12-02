@@ -1,12 +1,14 @@
-"""Security utilities — JWT encode/decode, password hashing."""
+"""Security utilities — JWT encode/decode, password hashing, field encryption."""
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
+from cryptography.fernet import Fernet
 import pyotp
 from jose import jwt
 from passlib.context import CryptContext
@@ -126,3 +128,19 @@ def is_valid_idempotency_key(key: str) -> bool:
         return False
     allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")
     return all(c in allowed for c in key)
+
+
+def _get_fernet() -> Fernet:
+    settings = _settings()
+    digest = hashlib.sha256(settings.db_encryption_key.encode("utf-8")).digest()
+    return Fernet(base64.urlsafe_b64encode(digest))
+
+
+def encrypt_field(plaintext: str) -> str:
+    """Encrypt a sensitive field string using tenant-configured Fernet key."""
+    return _get_fernet().encrypt(plaintext.encode("utf-8")).decode("utf-8")
+
+
+def decrypt_field(ciphertext: str) -> str:
+    """Decrypt a sensitive field string using tenant-configured Fernet key."""
+    return _get_fernet().decrypt(ciphertext.encode("utf-8")).decode("utf-8")

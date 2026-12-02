@@ -1,156 +1,256 @@
 import { useState } from 'react';
-import { Radio, Plus, Send, X, ChevronDown, Trash2 } from 'lucide-react';
-import { BrokerLogo } from './BrokerLogo';
+import { Radio, Plus, Trash2, BarChart3, Download, X } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { IS_DEMO_MODE } from '../lib/env';
-
-interface RadarItem {
-  id: string;
-  name: string;
-  origin: string;
-  destination: string;
-  equipment: string;
-  minRpm: string;
-  frequency: string;
-  runFor: string;
-}
+import {
+  createSavedLaneSearch,
+  deleteSavedLaneSearch,
+  getBrokerScorecard,
+  listRadarMatches,
+  listSavedLaneSearches,
+} from '../api/radar';
+import { listBrokers } from '../api/brokers';
 
 export function LoadRadarView() {
-  const [radars, setRadars] = useState<RadarItem[]>([]);
+  const queryClient = useQueryClient();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  const [selectedSources, setSelectedSources] = useState<string[]>(['TQL', 'C.H. Robinson']);
-  const [origin, setOrigin] = useState('');
-  const [destination, setDestination] = useState('');
-  const [equipment, setEquipment] = useState('Select equipment');
+  const [name, setName] = useState('');
+  const [originStates, setOriginStates] = useState('');
+  const [destStates, setDestStates] = useState('');
+  const [equipment, setEquipment] = useState('');
   const [minRpm, setMinRpm] = useState('');
-  const [frequency, setFrequency] = useState('5m');
-  const [runFor, setRunFor] = useState('8h');
+  const [selectedBrokerId, setSelectedBrokerId] = useState('');
 
-  const brokerSourcesList = [
-    'TQL',
-    'Nolan',
-    'C.H. Robinson',
-    'Arrive Logistics',
-    'Emerge',
-    'Echo',
-    'Spot',
-    'RXO',
-    'Mode Global',
-    'J.B. Hunt',
-    'KNX',
-    'Schneider',
-    'Convoy',
-    'Uber Freight',
-    'DAT',
-  ];
+  const { data: searches = [] } = useQuery({
+    queryKey: ['radar-searches'],
+    queryFn: listSavedLaneSearches,
+  });
 
-  const toggleSource = (source: string) => {
-    setSelectedSources((prev) =>
-      prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source],
-    );
-  };
+  const { data: matches = [] } = useQuery({
+    queryKey: ['radar-matches'],
+    queryFn: listRadarMatches,
+  });
 
-  const handleStartRadar = () => {
-    if (!IS_DEMO_MODE) {
-      toast.info('Load Radar not connected yet', {
-        description: 'Background radar workers and alerts arrive in Steps 03 and 07.',
-      });
+  const { data: brokersData } = useQuery({
+    queryKey: ['brokers'],
+    queryFn: () => listBrokers(),
+  });
+
+  const { data: scorecard } = useQuery({
+    queryKey: ['broker-scorecard', selectedBrokerId],
+    queryFn: () => getBrokerScorecard(selectedBrokerId),
+    enabled: !!selectedBrokerId,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      createSavedLaneSearch({
+        name: name.trim() || `${originStates || 'Any'} -> ${destStates || 'Any'}`,
+        origin_states: originStates
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean),
+        dest_states: destStates
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean),
+        equipment_types: equipment
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+        min_rpm: minRpm.trim() ? minRpm.trim() : null,
+      }),
+    onSuccess: () => {
+      toast.success('Saved lane search created (evaluating tenant loads)');
+      setName('');
+      setOriginStates('');
+      setDestStates('');
+      setEquipment('');
+      setMinRpm('');
       setIsDrawerOpen(false);
-      return;
-    }
+      queryClient.invalidateQueries({ queryKey: ['radar-searches'] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
 
-    const newRadar: RadarItem = {
-      id: `DEMO-RADAR-${Date.now().toString().slice(-4)}`,
-      name: `${origin || 'Anywhere'} → ${destination || 'Anywhere'}`,
-      origin: origin || 'Anywhere',
-      destination: destination || 'Anywhere',
-      equipment: equipment === 'Select equipment' ? 'All Equipment' : equipment,
-      minRpm: minRpm ? `$${minRpm}/mi` : 'Any',
-      frequency,
-      runFor,
-    };
+  const deleteMutation = useMutation({
+    mutationFn: deleteSavedLaneSearch,
+    onSuccess: () => {
+      toast.success('Saved lane removed');
+      queryClient.invalidateQueries({ queryKey: ['radar-searches'] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
 
-    setRadars((prev) => [newRadar, ...prev]);
-    setIsDrawerOpen(false);
-    toast.success('Demo radar rule added locally (0 live matches)');
-  };
-
-  const handleDeleteRadar = (id: string) => {
-    setRadars((prev) => prev.filter((r) => r.id !== id));
-    toast.info('Demo radar removed');
+  const handleExportScorecardCsv = () => {
+    if (!scorecard) return;
+    const rows = [
+      ['Metric', 'Value', 'Unit', 'SampleSizeN', 'PeriodDays', 'Status', 'Explanation'],
+      ...scorecard.metrics.map((m) => [
+        m.name,
+        m.value === null ? 'insufficient_data' : String(m.value),
+        m.unit,
+        String(m.n),
+        String(m.period_days),
+        m.status,
+        m.explanation,
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `scorecard-${scorecard.broker_name.toLowerCase().replace(/\s+/g, '-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#0B0F17] select-none relative">
-      <div className="px-8 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#0B0F17] shrink-0">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          My Radars
-        </h1>
-
-        <div className="flex items-center gap-2.5 text-xs font-semibold">
-          <button
-            onClick={() =>
-              toast.info('Telegram integration not connected yet', {
-                description: 'Real aiogram Telegram bot webhook arrives in Step 07.',
-              })
-            }
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-300"
-          >
-            <Send size={13} />
-            <span>Telegram (Step 07)</span>
-          </button>
-
-          <button
-            onClick={() => setIsDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#131B2B] hover:bg-[#2a3140] text-white transition-colors"
-          >
-            <Plus size={14} />
-            <span>Add New Radar</span>
-          </button>
+    <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-[var(--color-bg)] text-[var(--color-ink)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold flex items-center gap-2">
+            <Radio size={20} />
+            <span>Saved Lane Radar &amp; Broker Scorecards</span>
+          </h1>
+          <p className="text-xs text-[var(--color-grey)] mt-1">
+            Matches evaluated strictly against your tenant&apos;s own ingested loads and email confirmations. Zero external scraping.
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setIsDrawerOpen(true)}
+          className="px-3.5 py-2 rounded bg-[var(--color-ink)] text-[var(--color-bg)] text-xs font-semibold flex items-center gap-1.5 self-start"
+        >
+          <Plus size={14} />
+          <span>New Saved Lane</span>
+        </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-8 flex flex-col justify-center items-center">
-        {radars.length === 0 ? (
-          <div className="max-w-md w-full text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-[var(--color-active)] text-[var(--color-ink)] flex items-center justify-center mx-auto">
-              <Radio size={28} />
-            </div>
-
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {IS_DEMO_MODE ? 'No Demo Radars Yet' : 'Load Radar not connected yet'}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
-                {IS_DEMO_MODE
-                  ? 'Create a local demo radar rule to preview the configuration drawer.'
-                  : 'Automated freight alerts and background polling workers arrive in Steps 03 and 07.'}
-              </p>
-            </div>
+      {/* Saved Lane Rules */}
+      <div className="space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-grey)]">
+          Active Saved Searches ({searches.length})
+        </div>
+        {searches.length === 0 ? (
+          <div className="p-6 border border-[var(--color-border)] rounded text-xs text-[var(--color-grey)] text-center">
+            No saved lane filters configured. Add a lane rule to receive notifications when matching tenant loads arrive.
           </div>
         ) : (
-          <div className="w-full max-w-4xl space-y-3 self-start">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {radars.map((radar) => (
-                <div
-                  key={radar.id}
-                  className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {radar.name}
-                    </h4>
-                    <button
-                      onClick={() => handleDeleteRadar(radar.id)}
-                      className="text-slate-400 hover:text-rose-600 p-1"
-                      aria-label="Delete radar"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {searches.map((s) => (
+              <div key={s.id} className="p-3 border border-[var(--color-border)] rounded flex items-start justify-between gap-3 text-xs">
+                <div className="space-y-1">
+                  <div className="font-semibold">{s.name}</div>
+                  <div className="text-[11px] text-[var(--color-grey)]">
+                    Origin: {s.origin_states.length ? s.origin_states.join(', ') : 'Any'} → Dest:{' '}
+                    {s.dest_states.length ? s.dest_states.join(', ') : 'Any'}
                   </div>
-                  <div className="text-xs text-slate-500">
-                    {radar.equipment} · Min RPM: {radar.minRpm} · Every {radar.frequency} ({radar.runFor})
+                  <div className="text-[11px] text-[var(--color-grey)]">
+                    Equip: {s.equipment_types.length ? s.equipment_types.join(', ') : 'Any'} • Min RPM:{' '}
+                    {s.min_rpm ? `$${s.min_rpm}/mi` : 'Any'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => deleteMutation.mutate(s.id)}
+                  className="p-1 text-[var(--color-grey)] hover:text-[var(--color-ink)]"
+                  title="Delete saved lane"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Tenant Matches */}
+      <div className="space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-grey)]">
+          Recent Tenant Load Matches ({matches.length})
+        </div>
+        {matches.length === 0 ? (
+          <div className="p-4 border border-[var(--color-border)] rounded text-xs text-[var(--color-grey)] text-center">
+            No matching tenant loads recorded yet.
+          </div>
+        ) : (
+          <div className="border border-[var(--color-border)] rounded divide-y divide-[var(--color-border)] text-xs">
+            {matches.map((m) => (
+              <div key={m.id} className="p-3 flex items-center justify-between gap-4">
+                <div>
+                  <div className="font-semibold">
+                    {m.saved_search_name || 'Saved Lane'} • Load {m.load_id.slice(0, 8)}
+                  </div>
+                  <div className="text-[11px] text-[var(--color-grey)]">
+                    {m.explanation.join(' • ')}
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="font-semibold">
+                    {m.rpm_computed ? `$${m.rpm_computed}/mi` : 'RPM N/A'}
+                  </div>
+                  <div className="text-[10px] text-[var(--color-grey)]">
+                    {new Date(m.matched_at).toLocaleString()}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Tenant-History Broker Scorecard */}
+      <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-grey)] flex items-center gap-1.5">
+            <BarChart3 size={14} />
+            <span>Broker Scorecard (Tenant History Only)</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedBrokerId}
+              onChange={(e) => setSelectedBrokerId(e.target.value)}
+              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)] text-xs"
+            >
+              <option value="">Select broker to inspect...</option>
+              {(brokersData?.items || []).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} {b.mc_number ? `(${b.mc_number})` : ''}
+                </option>
+              ))}
+            </select>
+            {scorecard && (
+              <button
+                type="button"
+                onClick={handleExportScorecardCsv}
+                className="px-2.5 py-1.5 border border-[var(--color-border)] rounded text-xs flex items-center gap-1 hover:border-[var(--color-ink)]"
+              >
+                <Download size={13} />
+                <span>CSV</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {scorecard && (
+          <div className="border border-[var(--color-border)] rounded p-4 space-y-3 text-xs">
+            <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
+              <div className="font-semibold">{scorecard.broker_name}</div>
+              <div className="text-[11px] text-[var(--color-grey)]">
+                Total loads together: {scorecard.total_loads_together} • Window: {scorecard.period_days}d (min n={scorecard.min_sample_size})
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {scorecard.metrics.map((m) => (
+                <div key={m.name} className="p-3 border border-[var(--color-border)] rounded space-y-1">
+                  <div className="text-[11px] text-[var(--color-grey)] uppercase">{m.name.replace(/_/g, ' ')}</div>
+                  <div className="text-base font-bold">
+                    {m.status === 'computed' && m.value !== null ? `${m.value} ${m.unit}` : 'Insufficient data'}
+                  </div>
+                  <div className="text-[11px] text-[var(--color-grey)]">
+                    n={m.n} • {m.explanation}
                   </div>
                 </div>
               ))}
@@ -159,118 +259,73 @@ export function LoadRadarView() {
         )}
       </div>
 
+      {/* Create Saved Lane Modal */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 select-none">
-          <div className="w-full max-w-md h-full bg-[var(--color-bg)] border-l border-[var(--color-border)] flex flex-col overflow-hidden animate-drawer-in">
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Create Radar Rule
-              </h3>
-              <button
-                onClick={() => setIsDrawerOpen(false)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700"
-              >
-                <X size={15} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="w-full max-w-md bg-[var(--color-bg)] border border-[var(--color-border)] rounded p-4 space-y-3 text-xs">
+            <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
+              <span className="font-semibold text-sm">New Saved Lane Search</span>
+              <button type="button" onClick={() => setIsDrawerOpen(false)}>
+                <X size={16} />
               </button>
             </div>
-
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
-              <div className="space-y-2">
-                <label className="text-[11px] font-bold text-slate-500 uppercase">Sources</label>
-                <div className="flex flex-wrap gap-1.5">
-                  {brokerSourcesList.map((source) => {
-                    const isSelected = selectedSources.includes(source);
-                    return (
-                      <button
-                        key={source}
-                        onClick={() => toggleSource(source)}
-                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${isSelected
-                          ? 'bg-[#131B2B] text-white border-[#1D68FE]'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                          }`}
-                      >
-                        <BrokerLogo name={source} size="sm" showName={false} />
-                        <span>{source}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[11px] font-bold text-slate-500 uppercase">Route</label>
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Rule name (e.g. Midwest to Texas Reefer)"
+                className="w-full px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+              />
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  value={origin}
-                  onChange={(e) => setOrigin(e.target.value)}
-                  placeholder="Origin city, state"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs outline-none"
+                  value={originStates}
+                  onChange={(e) => setOriginStates(e.target.value)}
+                  placeholder="Origin states (e.g. IL, WI)"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
                 />
                 <input
                   type="text"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  placeholder="Destination city, state"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs outline-none"
+                  value={destStates}
+                  onChange={(e) => setDestStates(e.target.value)}
+                  placeholder="Dest states (e.g. TX, GA)"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="relative">
-                  <select
-                    value={equipment}
-                    onChange={(e) => setEquipment(e.target.value)}
-                    className="appearance-none w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 pr-7 py-2 text-xs font-semibold outline-none"
-                  >
-                    <option>Select equipment</option>
-                    <option>Vans, Standard (53V)</option>
-                    <option>Reefers (53R)</option>
-                    <option>Flatbeds (48F)</option>
-                  </select>
-                  <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
-                </div>
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  placeholder="Min RPM ($/mi)"
+                  value={equipment}
+                  onChange={(e) => setEquipment(e.target.value)}
+                  placeholder="Equipment (dry_van, reefer)"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                />
+                <input
+                  type="number"
+                  step="0.05"
                   value={minRpm}
                   onChange={(e) => setMinRpm(e.target.value)}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs outline-none"
+                  placeholder="Min RPM (e.g. 2.60)"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
                 />
               </div>
-
-              <div className="grid grid-cols-5 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-center">
-                {['1m', '5m', '15m', '30m', '1h'].map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setFrequency(f)}
-                    className={`py-1.5 rounded-lg text-xs font-semibold ${frequency === f ? 'bg-[#131B2B] text-white' : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-5 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-center">
-                {['2h', '4h', '8h', '12h', '24h'].map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setRunFor(r)}
-                    className={`py-1.5 rounded-lg text-xs font-semibold ${runFor === r ? 'bg-[#131B2B] text-white' : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
             </div>
-
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+            <div className="flex justify-end gap-2 pt-2">
               <button
-                onClick={handleStartRadar}
-                className="w-full py-2.5 rounded-xl bg-[#131B2B] hover:bg-[#2a3140] text-white text-xs font-semibold transition-colors"
+                type="button"
+                onClick={() => setIsDrawerOpen(false)}
+                className="px-3 py-1.5 border border-[var(--color-border)] rounded"
               >
-                {IS_DEMO_MODE ? 'Save Demo Radar' : 'Save (Backend Step 03)'}
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => createMutation.mutate()}
+                disabled={createMutation.isPending}
+                className="px-3 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
+              >
+                Save Lane Rule
               </button>
             </div>
           </div>

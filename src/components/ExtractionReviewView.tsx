@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   DollarSign,
   FileText,
-  Loader2,
   MapPin,
   Send,
   ShieldCheck,
@@ -157,7 +156,7 @@ export function ExtractionReviewView({ initialRawText = '', onLoadCreated }: Pro
             onChange={(e) => setRawText(e.target.value)}
             placeholder="Paste raw email, load tender, or rate confirmation snippet..."
             rows={10}
-            className="w-full rounded-lg border border-line bg-surface p-3 font-mono text-xs text-ink outline-none transition-colors focus:border-ink"
+            className="w-full rounded-lg border border-line bg-surface p-3 font-normal text-xs text-ink outline-none transition-colors focus:border-ink"
           />
 
           {/* Evidence Spans List */}
@@ -171,11 +170,10 @@ export function ExtractionReviewView({ initialRawText = '', onLoadCreated }: Pro
                   <span
                     key={idx}
                     onClick={() => setSelectedSpanField(span.field)}
-                    className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-mono transition-colors ${
-                      selectedSpanField === span.field
-                        ? 'border-primary bg-primary/10 text-primary font-bold'
-                        : 'border-line bg-surface text-ink hover:bg-surface-hover'
-                    }`}
+                    className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-normal transition-colors ${selectedSpanField === span.field
+                      ? 'border-primary bg-primary/10 text-primary font-bold'
+                      : 'border-line bg-surface text-ink hover:bg-surface-hover'
+                      }`}
                   >
                     {span.field}: &ldquo;{span.snippet}&rdquo; [{span.start}:{span.end}]
                   </span>
@@ -274,11 +272,10 @@ export function ExtractionReviewView({ initialRawText = '', onLoadCreated }: Pro
                       <button
                         key={tab}
                         onClick={() => setActiveDraftTab(tab)}
-                        className={`rounded px-2 py-0.5 text-[11px] font-semibold capitalize transition-colors ${
-                          activeDraftTab === tab
-                            ? 'bg-ink text-white'
-                            : 'bg-surface-card text-muted hover:text-ink'
-                        }`}
+                        className={`rounded px-2 py-0.5 text-[11px] font-semibold capitalize transition-colors ${activeDraftTab === tab
+                          ? 'bg-ink text-white'
+                          : 'bg-surface-card text-muted hover:text-ink'
+                          }`}
                       >
                         {tab}
                       </button>

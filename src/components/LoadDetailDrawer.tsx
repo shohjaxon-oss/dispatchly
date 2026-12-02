@@ -15,6 +15,7 @@ import { Load } from '../api/types';
 import { assignLoadDriver, transitionLoadStatus } from '../api/loads';
 import { listDrivers } from '../api/drivers';
 import { listEquipment } from '../api/equipment';
+import { InvoicePacketPanel } from './InvoicePacketPanel';
 import { toast } from 'sonner';
 
 interface Props {
@@ -149,7 +150,7 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
               Load Details
             </h2>
             {getStatusBadge(load.status)}
-            <span className="text-xs text-slate-400 font-mono">v{load.version}</span>
+            <span className="text-xs text-slate-400 font-normal">v{load.version}</span>
           </div>
           <button
             onClick={onClose}
@@ -305,7 +306,7 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                       <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
                         {stop.stop_type} • {stop.city}, {stop.state}
                       </span>
-                      <span className="text-[11px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-slate-400 font-normal">
                         Stop #{stop.stop_sequence}
                       </span>
                     </div>
@@ -319,7 +320,7 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                         {new Date(stop.window_end).toLocaleDateString()}
                       </span>
                       {stop.appointment_ref && (
-                        <span className="font-mono text-slate-400">
+                        <span className="font-normal text-slate-400">
                           Appt: {stop.appointment_ref}
                         </span>
                       )}
@@ -341,14 +342,14 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                   <span className="font-medium text-slate-700 dark:text-slate-300 capitalize">
                     {rate.item_type.replace('_', ' ')}
                   </span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="font-normal font-bold text-slate-900 dark:text-white">
                     ${Number(rate.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               ))}
               <div className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-950 font-bold text-sm">
                 <span>Total Approved Rate</span>
-                <span className="text-blue-600 dark:text-blue-400 font-mono">
+                <span className="text-blue-600 dark:text-blue-400 font-normal">
                   ${totalRate.toLocaleString('en-US', { minimumFractionDigits: 2 })} {load.currency}
                 </span>
               </div>
@@ -367,16 +368,16 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                   <CheckCircle2 size={14} /> Active Assignment Active
                 </div>
                 <div className="text-slate-600 dark:text-slate-400">
-                  Driver ID: <span className="font-mono">{activeAssignment.driver_id}</span>
+                  Driver ID: <span className="font-normal">{activeAssignment.driver_id}</span>
                 </div>
                 {activeAssignment.tractor_id && (
                   <div className="text-slate-600 dark:text-slate-400">
-                    Tractor ID: <span className="font-mono">{activeAssignment.tractor_id}</span>
+                    Tractor ID: <span className="font-normal">{activeAssignment.tractor_id}</span>
                   </div>
                 )}
                 {activeAssignment.trailer_id && (
                   <div className="text-slate-600 dark:text-slate-400">
-                    Trailer ID: <span className="font-mono">{activeAssignment.trailer_id}</span>
+                    Trailer ID: <span className="font-normal">{activeAssignment.trailer_id}</span>
                   </div>
                 )}
               </div>
@@ -455,6 +456,9 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
             )}
           </div>
 
+          {/* Invoicing & Factoring Packet (Step 08.3) */}
+          <InvoicePacketPanel loadId={load.id} />
+
           {/* Audit / Event Timeline */}
           <div className="space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -467,7 +471,7 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       {evt.text}
                     </span>
-                    <span className="text-[11px] text-slate-400 font-mono">
+                    <span className="text-[11px] text-slate-400 font-normal">
                       {new Date(evt.occurred_at).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',

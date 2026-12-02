@@ -12,6 +12,7 @@ import {
   User,
   ShieldCheck,
   MapPin,
+  Navigation,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { listLoads } from '../api/loads';
@@ -22,6 +23,7 @@ import { CarriersModal } from './CarriersModal';
 import { DriversModal } from './DriversModal';
 import { EquipmentModal } from './EquipmentModal';
 import { BrokersModal } from './BrokersModal';
+import { NextLoadAssistantModal } from './NextLoadAssistantModal';
 import { translations } from '../lib/i18n';
 
 const STATUS_FILTERS = [
@@ -49,6 +51,7 @@ export function LoadHubView() {
   const [isDriversModalOpen, setIsDriversModalOpen] = useState(false);
   const [isEquipmentModalOpen, setIsEquipmentModalOpen] = useState(false);
   const [isBrokersModalOpen, setIsBrokersModalOpen] = useState(false);
+  const [isNextLoadOpen, setIsNextLoadOpen] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['loads', statusFilter, searchQuery],
@@ -153,6 +156,13 @@ export function LoadHubView() {
           </button>
 
           <button
+            onClick={() => setIsNextLoadOpen(true)}
+            className="px-3 py-1.5 rounded border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] text-xs font-semibold flex items-center gap-1.5 hover:border-[var(--color-ink)]"
+          >
+            <Navigation size={14} /> Next Load
+          </button>
+
+          <button
             onClick={() => setIsNewLoadModalOpen(true)}
             className="px-4 py-1.5 rounded-lg bg-[var(--color-ink)] hover:opacity-80 text-[var(--color-bg)] text-xs font-semibold flex items-center gap-1.5 transition-opacity"
           >
@@ -204,7 +214,7 @@ export function LoadHubView() {
       <div className="flex-1 overflow-y-auto p-6">
         {isLoading ? (
           <div className="space-y-0 divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] overflow-hidden">
-            {[1,2,3,4,5].map((i) => (
+            {[1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div className="flex items-center gap-3">
                   <div className="sk h-8 w-8 rounded-full" aria-hidden="true" />
@@ -261,7 +271,7 @@ export function LoadHubView() {
                         {pickup ? `${pickup.city}, ${pickup.state}` : 'Origin'} →{' '}
                         {delivery ? `${delivery.city}, ${delivery.state}` : 'Destination'}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-normal text-slate-400">
                         ({ld.stops.length} stops)
                       </span>
                     </div>
@@ -284,10 +294,10 @@ export function LoadHubView() {
 
                   <div className="flex items-center gap-6 shrink-0 self-end md:self-center">
                     <div className="text-right">
-                      <div className="text-base font-extrabold font-mono text-slate-900 dark:text-white">
+                      <div className="text-base font-extrabold font-normal text-slate-900 dark:text-white">
                         ${totalRate.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="text-[10px] text-slate-400 font-normal">
                         {ld.currency} total approved
                       </div>
                     </div>
@@ -337,6 +347,11 @@ export function LoadHubView() {
       <BrokersModal
         isOpen={isBrokersModalOpen}
         onClose={() => setIsBrokersModalOpen(false)}
+      />
+
+      <NextLoadAssistantModal
+        isOpen={isNextLoadOpen}
+        onClose={() => setIsNextLoadOpen(false)}
       />
     </div>
   );

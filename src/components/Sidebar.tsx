@@ -15,7 +15,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
-  Volume2,
   CheckCheck,
   Sliders,
   AlertTriangle,
@@ -120,9 +119,8 @@ export function Sidebar({
   return (
     <>
       <aside
-        className={`h-full bg-[var(--color-bg)] border-r border-[var(--color-border)] flex flex-col justify-between transition-all duration-200 z-30 select-none relative ${
-          collapsed ? 'w-20' : 'w-64'
-        }`}
+        className={`h-full bg-[var(--color-bg)] border-r border-[var(--color-border)] flex flex-col justify-between transition-all duration-200 z-30 select-none relative ${collapsed ? 'w-20' : 'w-64'
+          }`}
       >
         <div>
           <div className="flex items-center justify-between px-4 py-3.5 border-b border-transparent">
@@ -156,7 +154,7 @@ export function Sidebar({
                 {!collapsed && (
                   <div className="flex-1 flex items-center justify-between">
                     <span>Search...</span>
-                    <kbd className="font-mono text-[10px] border border-[var(--color-border)] px-1 rounded">⌘K</kbd>
+                    <kbd className="font-normal text-[10px] border border-[var(--color-border)] px-1 rounded">⌘K</kbd>
                   </div>
                 )}
               </button>
@@ -176,17 +174,15 @@ export function Sidebar({
                     key={item.id}
                     onClick={() => onSelectTab(item.id)}
                     title={collapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-[var(--color-active)] text-[var(--color-ink)] font-bold'
-                        : 'text-[var(--color-grey)] hover:bg-[var(--color-hover)] hover:text-[var(--color-ink)]'
-                    }`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${active
+                      ? 'bg-[var(--color-active)] text-[var(--color-ink)] font-bold'
+                      : 'text-[var(--color-grey)] hover:bg-[var(--color-hover)] hover:text-[var(--color-ink)]'
+                      }`}
                   >
                     <Icon
                       size={17}
-                      className={`shrink-0 ${
-                        active ? 'text-[var(--color-ink)]' : 'text-[var(--color-grey)]'
-                      }`}
+                      className={`shrink-0 ${active ? 'text-[var(--color-ink)]' : 'text-[var(--color-grey)]'
+                        }`}
                     />
                     {!collapsed && <span className="flex-1 text-left">{item.label}</span>}
                   </button>
@@ -210,17 +206,15 @@ export function Sidebar({
                     key={item.id}
                     onClick={() => onSelectTab(item.id)}
                     title={collapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-[var(--color-active)] text-[var(--color-ink)] font-bold'
-                        : 'text-[var(--color-grey)] hover:bg-[var(--color-hover)] hover:text-[var(--color-ink)]'
-                    }`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${active
+                      ? 'bg-[var(--color-active)] text-[var(--color-ink)] font-bold'
+                      : 'text-[var(--color-grey)] hover:bg-[var(--color-hover)] hover:text-[var(--color-ink)]'
+                      }`}
                   >
                     <Icon
                       size={17}
-                      className={`shrink-0 ${
-                        active ? 'text-[var(--color-ink)]' : 'text-[var(--color-grey)]'
-                      }`}
+                      className={`shrink-0 ${active ? 'text-[var(--color-ink)]' : 'text-[var(--color-grey)]'
+                        }`}
                     />
                     {!collapsed && <span className="text-left">{item.label}</span>}
                   </button>
@@ -298,17 +292,16 @@ export function Sidebar({
                       n.severity === 'critical' || n.severity === 'error'
                         ? AlertCircle
                         : n.severity === 'warning'
-                        ? AlertTriangle
-                        : Info;
+                          ? AlertTriangle
+                          : Info;
 
                     return (
                       <div
                         key={n.id}
-                        className={`p-2.5 rounded-lg border transition-colors flex flex-col gap-1 ${
-                          n.is_read
-                            ? 'bg-[var(--color-bg)] border-[var(--color-border)] opacity-70'
-                            : 'bg-[var(--color-bg-sub)] border-[var(--color-border)] font-medium'
-                        }`}
+                        className={`p-2.5 rounded-lg border transition-colors flex flex-col gap-1 ${n.is_read
+                          ? 'bg-[var(--color-bg)] border-[var(--color-border)] opacity-70'
+                          : 'bg-[var(--color-bg-sub)] border-[var(--color-border)] font-medium'
+                          }`}
                       >
                         <div className="flex items-start justify-between gap-1.5">
                           <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink)] font-semibold truncate">
@@ -327,7 +320,7 @@ export function Sidebar({
                         <p className="text-[11px] text-[var(--color-grey)] leading-snug line-clamp-2">
                           {n.body}
                         </p>
-                        <span className="text-[9px] text-[var(--color-grey)] font-mono">
+                        <span className="text-[9px] text-[var(--color-grey)] font-normal">
                           {new Date(n.created_at).toLocaleTimeString([], {
                             hour: '2-digit',
                             minute: '2-digit',
@@ -342,17 +335,15 @@ export function Sidebar({
           )}
 
           <div
-            className={`flex items-center text-[var(--color-grey)] py-1 ${
-              collapsed ? 'justify-center flex-col gap-2' : 'justify-around'
-            }`}
+            className={`flex items-center text-[var(--color-grey)] py-1 ${collapsed ? 'justify-center flex-col gap-2' : 'justify-around'
+              }`}
           >
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className={`relative p-1.5 rounded-lg transition-colors ${
-                showNotifications
-                  ? 'bg-[var(--color-active)] text-[var(--color-ink)]'
-                  : 'hover:text-[var(--color-ink)] hover:bg-[var(--color-hover)]'
-              }`}
+              className={`relative p-1.5 rounded-lg transition-colors ${showNotifications
+                ? 'bg-[var(--color-active)] text-[var(--color-ink)]'
+                : 'hover:text-[var(--color-ink)] hover:bg-[var(--color-hover)]'
+                }`}
               title="Notifications"
             >
               <Bell size={16} />

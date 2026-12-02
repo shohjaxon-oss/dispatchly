@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, Plus, Building2, CheckCircle2 } from 'lucide-react';
+import { X, Plus, Building2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createCarrier, listCarriers } from '../api/carriers';
+import { ComplianceVaultModal } from './ComplianceVaultModal';
 import { toast } from 'sonner';
 
 interface Props {
@@ -15,6 +16,7 @@ export function CarriersModal({ isOpen, onClose }: Props) {
   const [mcNumber, setMcNumber] = useState('');
   const [dotNumber, setDotNumber] = useState('');
   const [paymentTerms, setPaymentTerms] = useState('quickpay_2_percent');
+  const [vaultCarrier, setVaultCarrier] = useState<{ id: string; name: string } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['carriers'],
@@ -136,13 +138,22 @@ export function CarriersModal({ isOpen, onClose }: Props) {
                   <div key={c.id} className="p-3 bg-[var(--color-bg)] flex justify-between items-center">
                     <div>
                       <div className="font-bold text-[var(--color-ink)]">{c.legal_name}</div>
-                      <div className="text-[11px] text-[var(--color-grey)] font-mono">
+                      <div className="text-[11px] text-[var(--color-grey)] font-normal">
                         {c.mc_number || 'No MC'} • {c.dot_number || 'No DOT'} • {c.payment_terms}
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[var(--color-ink)] font-semibold text-[11px]">
-                      <CheckCircle2 size={13} /> {c.status}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setVaultCarrier({ id: c.id, name: c.legal_name })}
+                        className="px-2 py-1 rounded border border-[var(--color-border)] text-[11px] text-[var(--color-ink)] hover:border-[var(--color-ink)] flex items-center gap-1"
+                      >
+                        <ShieldCheck size={12} /> Vault
+                      </button>
+                      <span className="inline-flex items-center gap-1 text-[var(--color-ink)] font-semibold text-[11px]">
+                        <CheckCircle2 size={13} /> {c.status}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -150,6 +161,13 @@ export function CarriersModal({ isOpen, onClose }: Props) {
           </div>
         </div>
       </div>
+
+      <ComplianceVaultModal
+        isOpen={!!vaultCarrier}
+        carrierId={vaultCarrier?.id || ''}
+        carrierName={vaultCarrier?.name || ''}
+        onClose={() => setVaultCarrier(null)}
+      />
     </div>
   );
 }

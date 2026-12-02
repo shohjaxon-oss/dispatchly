@@ -10,6 +10,7 @@ import { MarketIntelView } from './components/MarketIntelView';
 import { BillingView } from './components/BillingView';
 import { SettingsView } from './components/SettingsView';
 import { CommandPalette } from './components/CommandPalette';
+import { AssistantWidget } from './components/AssistantWidget';
 import { DemoBanner } from './components/DemoBanner';
 import { DemoChatWidget } from './demo/DemoChatWidget';
 import { IS_DEMO_MODE } from './lib/env';
@@ -111,7 +112,11 @@ export default function App() {
         }}
       />
 
-      <DemoChatWidget />
+      {IS_DEMO_MODE && !isAuthenticated ? (
+        <DemoChatWidget />
+      ) : (
+        <AssistantWidget onNavigate={(tab) => setActiveTab(tab)} />
+      )}
       <Toaster position="top-right" richColors closeButton />
     </div>
   );

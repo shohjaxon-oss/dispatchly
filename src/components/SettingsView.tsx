@@ -1,29 +1,12 @@
 import { useState } from 'react';
-import { Mail, AlertTriangle } from 'lucide-react';
-import { BrokerLogo } from './BrokerLogo';
+import { Mail } from 'lucide-react';
+import { DeveloperSettingsPanel } from './DeveloperSettingsPanel';
 
 export function SettingsView() {
   const [subTab, setSubTab] = useState<string>('general');
   const [integrationSubTab, setIntegrationSubTab] = useState<string>('eld');
   const [filteredSenders, setFilteredSenders] = useState('');
   const [alwaysRead, setAlwaysRead] = useState('');
-  const [brokerSources, setBrokerSources] = useState<Record<string, boolean>>({
-    TQL: true,
-    'Arrive Logistics': true,
-    Spot: true,
-    'Uber Freight': true,
-    KNX: true,
-    Nolan: true,
-    Emerge: true,
-    RXO: true,
-    'Mode Global': true,
-    Schneider: true,
-    DAT: true,
-    'C.H. Robinson': true,
-    Echo: true,
-    Convoy: true,
-    'J.B. Hunt': true,
-  });
 
   const settingsTabs = [
     { id: 'general', label: 'General' },
@@ -40,13 +23,6 @@ export function SettingsView() {
     { id: 'at-eld', name: 'AT ELD', type: 'Electronic Logging Device' },
   ];
 
-  const toggleBrokerSource = (source: string) => {
-    setBrokerSources((prev) => ({
-      ...prev,
-      [source]: !prev[source],
-    }));
-  };
-
   return (
     <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-8 space-y-6 select-none overflow-y-auto">
       <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -58,11 +34,10 @@ export function SettingsView() {
           <button
             key={tab.id}
             onClick={() => setSubTab(tab.id)}
-            className={`pb-2.5 transition-all whitespace-nowrap border-b-2 ${
-              subTab === tab.id
+            className={`pb-2.5 transition-all whitespace-nowrap border-b-2 ${subTab === tab.id
                 ? 'text-[#1D68FE] border-[#1D68FE] font-bold'
                 : 'text-slate-400 border-transparent hover:text-slate-700 dark:hover:text-slate-200'
-            }`}
+              }`}
           >
             {tab.label}
           </button>
@@ -159,11 +134,10 @@ export function SettingsView() {
               <button
                 key={key}
                 onClick={() => setIntegrationSubTab(key)}
-                className={`pb-2.5 transition-all border-b-2 ${
-                  integrationSubTab === key
+                className={`pb-2.5 transition-all border-b-2 ${integrationSubTab === key
                     ? 'text-[#1D68FE] border-[#1D68FE] font-bold'
                     : 'text-slate-400 border-transparent hover:text-slate-700'
-                }`}
+                  }`}
               >
                 {key === 'eld' ? 'ELD' : 'GPS Telemetry'}
               </button>
@@ -189,33 +163,7 @@ export function SettingsView() {
         </div>
       )}
 
-      {subTab === 'developer' && (
-        <div className="space-y-6 animate-panel-in">
-          <div className="rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/30 p-4 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2">
-            <AlertTriangle size={14} className="shrink-0 text-amber-600" />
-            <span>Developer settings require backend configuration (Step 02+).</span>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Broker Sources
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
-              {Object.keys(brokerSources).map((broker) => (
-                <label key={broker} className="flex items-center gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={brokerSources[broker] ?? true}
-                    onChange={() => toggleBrokerSource(broker)}
-                  />
-                  <BrokerLogo name={broker} size="sm" showName={false} />
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{broker}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {subTab === 'developer' && <DeveloperSettingsPanel />}
 
       {(subTab === 'team' || subTab === 'templates' || subTab === 'roles') && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-8 text-center text-xs text-slate-500 dark:text-slate-400">

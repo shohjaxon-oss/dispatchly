@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Sparkles, FileText, Image as ImageIcon, Mic, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { X, Sparkles, FileText, Image as ImageIcon, Mic, CheckCircle2, AlertTriangle } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import type { CarrierClient, ExtractedLoadResult } from '../lib/types';
 import { extractPreview } from '../api/extraction';

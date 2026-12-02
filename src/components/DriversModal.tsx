@@ -152,7 +152,7 @@ export function DriversModal({ isOpen, onClose }: Props) {
                   <div key={d.id} className="p-3 bg-[var(--color-bg)] flex justify-between items-center">
                     <div>
                       <div className="font-bold text-[var(--color-ink)]">{d.full_name}</div>
-                      <div className="text-[11px] text-[var(--color-grey)] font-mono">
+                      <div className="text-[11px] text-[var(--color-grey)] font-normal">
                         {d.phone || 'No phone'} • Language: {d.language.toUpperCase()} • Telegram:{' '}
                         {d.telegram_link_state}
                       </div>

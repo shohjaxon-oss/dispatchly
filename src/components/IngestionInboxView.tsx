@@ -144,41 +144,37 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setActiveTab('messages')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeTab === 'messages'
+            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'messages'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
-            }`}
+              }`}
           >
             Kiruvchi Xabarlar
           </button>
           <button
             onClick={() => setActiveTab('addresses')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeTab === 'addresses'
+            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'addresses'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
-            }`}
+              }`}
           >
             Pochta Manzillari (Forwarding)
           </button>
           <button
             onClick={() => setActiveTab('paste')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeTab === 'paste'
+            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'paste'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
-            }`}
+              }`}
           >
             Matn Joylash (Paste)
           </button>
           <button
             onClick={() => setActiveTab('upload')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeTab === 'upload'
+            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'upload'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
-            }`}
+              }`}
           >
             Hujjat Yuklash
           </button>
@@ -209,19 +205,18 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
-                    className={`flex-1 rounded py-1 transition-colors ${
-                      statusFilter === st
+                    className={`flex-1 rounded py-1 transition-colors ${statusFilter === st
                         ? 'bg-surface-card font-bold text-ink border border-line'
                         : 'text-muted hover:text-ink'
-                    }`}
+                      }`}
                   >
                     {st === 'all'
                       ? 'Barchasi'
                       : st === 'new'
-                      ? 'Yangi'
-                      : st === 'processing'
-                      ? 'Jarayonda'
-                      : 'Ko‘rib chiqish'}
+                        ? 'Yangi'
+                        : st === 'processing'
+                          ? 'Jarayonda'
+                          : 'Ko‘rib chiqish'}
                   </button>
                 ))}
               </div>
@@ -248,9 +243,8 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                       setSelectedMessageId(m.id);
                       if (onSelectMessage) onSelectMessage(m);
                     }}
-                    className={`block w-full text-left p-3.5 transition-colors ${
-                      isSelected ? 'bg-surface-card border-l-4 border-ink' : 'hover:bg-surface-card'
-                    }`}
+                    className={`block w-full text-left p-3.5 transition-colors ${isSelected ? 'bg-surface-card border-l-4 border-ink' : 'hover:bg-surface-card'
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-bold text-ink">{m.sender}</span>
@@ -263,13 +257,12 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
 
                     <div className="flex items-center gap-2 mt-2">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                          m.status === 'new'
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${m.status === 'new'
                             ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
                             : m.status === 'needs_review'
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                            : 'bg-surface border border-line text-muted'
-                        }`}
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                              : 'bg-surface border border-line text-muted'
+                          }`}
                       >
                         {m.status}
                       </span>
@@ -321,7 +314,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                   <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-2">
                     Tozalangan Xabar Matni
                   </h4>
-                  <div className="rounded-md border border-line bg-surface p-4 text-xs font-mono whitespace-pre-wrap text-ink leading-relaxed">
+                  <div className="rounded-md border border-line bg-surface p-4 text-xs font-normal whitespace-pre-wrap text-ink leading-relaxed">
                     {selectedMessage.clean_text || '(Matn mavjud emas)'}
                   </div>
                 </div>
@@ -362,7 +355,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                           </div>
 
                           {att.extracted_text && (
-                            <div className="mt-2 max-h-32 overflow-y-auto rounded bg-surface-card p-2 text-[11px] font-mono text-ink border border-line">
+                            <div className="mt-2 max-h-32 overflow-y-auto rounded bg-surface-card p-2 text-[11px] font-normal text-ink border border-line">
                               {att.extracted_text.slice(0, 300)}...
                             </div>
                           )}
@@ -419,7 +412,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ink select-all">
+                    <span className="font-normal text-sm font-bold text-ink select-all">
                       {addr.email_address}
                     </span>
                     <button
@@ -499,7 +492,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                 placeholder="Broker xabari matnini shu yerga qo'ying..."
                 value={pasteContent}
                 onChange={(e) => setPasteContent(e.target.value)}
-                className="w-full rounded border border-line bg-surface p-3 text-xs font-mono text-ink focus:border-ink focus:outline-none"
+                className="w-full rounded border border-line bg-surface p-3 text-xs font-normal text-ink focus:border-ink focus:outline-none"
               />
             </div>
 
@@ -537,7 +530,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                 />
               </label>
               {uploadFile && (
-                <div className="mt-2 text-xs font-mono text-ink">
+                <div className="mt-2 text-xs font-normal text-ink">
                   Tanlandi: {uploadFile.name} ({(uploadFile.size / 1024).toFixed(1)} KB)
                 </div>
               )}

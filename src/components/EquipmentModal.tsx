@@ -170,7 +170,7 @@ export function EquipmentModal({ isOpen, onClose }: Props) {
                       <div className="font-bold text-[var(--color-ink)]">
                         #{eq.unit_number} • <span className="capitalize">{eq.unit_type}</span>
                       </div>
-                      <div className="text-[11px] text-[var(--color-grey)] font-mono">
+                      <div className="text-[11px] text-[var(--color-grey)] font-normal">
                         Type: {eq.equipment_type} {eq.max_weight_lbs ? `• Max: ${eq.max_weight_lbs.toLocaleString()} lbs` : ''}
                       </div>
                     </div>
