@@ -153,9 +153,13 @@ class NextLoadAssistantService:
 
     async def recommend(self, req: NextLoadRecommendRequest) -> NextLoadRecommendResponse:
         """Return reproducibly ranked candidate loads from tenant's unassigned pool."""
-        driver_coords, driver_city, driver_state, pos_source, available_at = (
-            await self._resolve_driver_origin(req)
-        )
+        (
+            driver_coords,
+            driver_city,
+            driver_state,
+            pos_source,
+            available_at,
+        ) = await self._resolve_driver_origin(req)
 
         # Resolve diesel price cleanly (explicit input or EIA weekly diesel snapshot)
         diesel_price = req.diesel_price_per_gal
@@ -206,8 +210,16 @@ class NextLoadAssistantService:
 
             pickup = stops[0]
             delivery = stops[-1]
-            p_start = pickup.window_start if pickup.window_start.tzinfo else pickup.window_start.replace(tzinfo=UTC)
-            p_end = pickup.window_end if pickup.window_end.tzinfo else pickup.window_end.replace(tzinfo=UTC)
+            p_start = (
+                pickup.window_start
+                if pickup.window_start.tzinfo
+                else pickup.window_start.replace(tzinfo=UTC)
+            )
+            p_end = (
+                pickup.window_end
+                if pickup.window_end.tzinfo
+                else pickup.window_end.replace(tzinfo=UTC)
+            )
 
             if p_start > window_cutoff:
                 continue
@@ -297,7 +309,11 @@ class NextLoadAssistantService:
             # Confidence label driven strictly by missing inputs
             if not missing_inputs:
                 confidence: Literal["high", "medium", "low"] = "high"
-            elif "driver_position" in missing_inputs or "loaded_miles" in missing_inputs or "gross_rate_usd" in missing_inputs:
+            elif (
+                "driver_position" in missing_inputs
+                or "loaded_miles" in missing_inputs
+                or "gross_rate_usd" in missing_inputs
+            ):
                 confidence = "low"
             else:
                 confidence = "medium"

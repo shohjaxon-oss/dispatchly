@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import jwt
 import pytest
-from jose import JWTError
 
 
 def test_password_hash_and_verify() -> None:
@@ -37,7 +37,7 @@ def test_refresh_token_type() -> None:
 def test_invalid_token_raises() -> None:
     from app.core.security import decode_token
 
-    with pytest.raises(JWTError):
+    with pytest.raises(jwt.PyJWTError):
         decode_token("not.a.real.token")
 
 

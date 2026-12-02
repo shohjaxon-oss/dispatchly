@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -302,9 +301,7 @@ class InvoicingService:
         lines_orm = inv.lines or list((await self.db.scalars(line_stmt)).all())
 
         ref_num = (
-            load.reference_numbers[0]
-            if load and load.reference_numbers
-            else str(inv.load_id)[:8]
+            load.reference_numbers[0] if load and load.reference_numbers else str(inv.load_id)[:8]
         )
 
         pdf_input = InvoicePdfInput(
@@ -348,8 +345,8 @@ class InvoicingService:
     ) -> tuple[bytes, str, bool, list[str], list[str]]:
         """Assemble factoring packet (invoice PDF + confirmed load documents)."""
         inv = await self.get_invoice(invoice_id)
-        complete, missing, confirmed_names, confirmed_docs = (
-            await self.check_packet_completeness(inv.load_id)
+        complete, missing, confirmed_names, confirmed_docs = await self.check_packet_completeness(
+            inv.load_id
         )
         if require_complete and not complete:
             raise ValidationError(
@@ -512,9 +509,7 @@ class InvoicingService:
         """Manually record payment received (NO automated money movement)."""
         inv = await self.get_invoice(invoice_id)
         if inv.status in ("draft", "void"):
-            raise ConflictError(
-                f"Cannot record payment on invoice in status '{inv.status}'."
-            )
+            raise ConflictError(f"Cannot record payment on invoice in status '{inv.status}'.")
 
         amt = _money(payload.amount_usd)
         paid_at = payload.paid_at or datetime.now(UTC)
@@ -655,9 +650,7 @@ class InvoicingService:
                     layover_flat = Decimal(str(terms["layover_flat_rate_usd"]))
 
         dwell_seconds = Decimal(str((departure_at - arrival_at).total_seconds()))
-        dwell_hours = (dwell_seconds / Decimal("3600")).quantize(
-            TWO_PLACES, rounding=ROUND_HALF_UP
-        )
+        dwell_hours = (dwell_seconds / Decimal("3600")).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
 
         if req.claim_type == "layover":
             if layover_flat is None:
@@ -734,7 +727,9 @@ class InvoicingService:
                 item_type="detention",
                 description=summary[:255],
                 quantity=billable if billable > Decimal("0.00") else Decimal("1.00"),
-                unit_rate_usd=_money(hourly_rate) if billable > Decimal("0.00") else Decimal("0.00"),
+                unit_rate_usd=_money(hourly_rate)
+                if billable > Decimal("0.00")
+                else Decimal("0.00"),
             ),
         )
 
@@ -787,7 +782,7 @@ class InvoicingService:
             total_paid_usd=_money(total_paid),
             buckets=[
                 AgingBucket(
-                    bucket=k,  # type: ignore[arg-type]
+                    bucket=k,
                     invoice_count=v[0],
                     outstanding_usd=v[1],
                 )

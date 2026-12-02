@@ -12,17 +12,12 @@ import secrets
 import uuid
 from typing import Any
 
-from sqlalchemy import and_, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.config import get_settings
 from app.integrations.telegram.client import (
     MockTelegramBotClient,
-    TelegramBlockedError,
     TelegramBotClient,
-    TelegramChatNotFoundError,
 )
-from app.models.domain import Driver, Load, LoadAssignment, LoadEvent, LoadStop
+from app.models.domain import Driver, Load, LoadAssignment, LoadEvent
 from app.models.telegram import (
     DriverChannel,
     DriverLinkToken,
@@ -30,6 +25,8 @@ from app.models.telegram import (
     TelegramUpdateLog,
 )
 from app.services.routing.service import RoutingService, haversine_miles
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 # Geofence detection threshold: 0.5 miles (~800 meters) around stop coordinates
 GEOFENCE_RADIUS_MILES = 0.5
@@ -89,7 +86,7 @@ class TelegramDriverService:
 
         raw_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-        expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=expires_hours)
+        expires_at = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=expires_hours)
 
         token_record = DriverLinkToken(
             organization_id=organization_id,
@@ -113,7 +110,7 @@ class TelegramDriverService:
     ) -> DriverChannel:
         """Validates token and binds telegram user to that driver only. Fails on reuse/cross-tenant."""
         token_hash = hashlib.sha256(raw_token.strip().encode("utf-8")).hexdigest()
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.UTC)
 
         stmt = select(DriverLinkToken).where(
             DriverLinkToken.token_hash == token_hash,
@@ -188,7 +185,7 @@ class TelegramDriverService:
         if not channel:
             raise ValueError("Driver channel not found")
 
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.UTC)
         channel.language = language
         channel.consent_version = version
         channel.consented_at = now
@@ -272,7 +269,7 @@ class TelegramDriverService:
             raise ValueError("Active driver channel required")
 
         load = await self.get_active_load_for_driver(channel.driver_id)
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.UTC)
 
         action_names = {
             "arrived_pickup": "Driver arrived at pickup",
@@ -324,7 +321,7 @@ class TelegramDriverService:
         if not channel or channel.status != "active":
             raise ValueError("Active driver channel required")
 
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.UTC)
         channel.last_location_lat = latitude
         channel.last_location_lon = longitude
         channel.last_location_at = now

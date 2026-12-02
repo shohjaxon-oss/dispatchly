@@ -7,9 +7,9 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text
-from sqlalchemy.dialects.sqlite import JSON as SQLiteJSON
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import JSON, Uuid
+from sqlalchemy.types import Uuid
 
 from app.db.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, UUIDMixin
 
@@ -40,21 +40,21 @@ class ExtractionRecord(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDeleteM
 
     # Structured fields adhering to docs/schema/extraction.v1.json
     extracted_data: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         default=dict,
         nullable=False,
     )
 
     # Field-level calibrated confidence scores: { "overall": 0.95, "origin": 0.98, ... }
     confidence_scores: Mapped[dict[str, float]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         default=dict,
         nullable=False,
     )
 
     # Grounded evidence spans: [ { "field": "rate", "char_start": 42, "char_end": 47, "text_snippet": "$2450" } ]
     evidence_spans: Mapped[list[dict[str, Any]]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         default=list,
         nullable=False,
     )
@@ -73,7 +73,7 @@ class ExtractionRecord(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDeleteM
 
     # Outbound draft replies with verified load fact numbers
     draft_data: Mapped[dict[str, Any] | None] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         nullable=True,
     )
     draft_approved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

@@ -13,7 +13,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.audit import OutboxEvent
-from app.models.domain import CarrierClient
 from app.models.ingestion import Attachment, InboundAddress, IngestionJob, Message
 from app.schemas.errors import ConflictError, NotFoundError, ValidationError
 from app.schemas.ingestion import InboundAddressCreate, PasteMessageRequest, PostmarkInboundWebhook

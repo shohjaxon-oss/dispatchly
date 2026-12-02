@@ -265,18 +265,18 @@ def upgrade() -> None:
     # ── Tenant RLS Policies (Row-Level Security) ──────────────────────────────
     # Enforces isolation by organization_id = current_setting('app.org_id')::uuid
     # Strictly forbids USING (true) for any tenant table.
+    op.execute("ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;")
+    op.execute("ALTER TABLE audit_log FORCE ROW LEVEL SECURITY;")
     op.execute("""
-        ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
-        ALTER TABLE audit_log FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_isolation_audit_log ON audit_log
             FOR ALL
             USING (organization_id = NULLIF(current_setting('app.org_id', true), '')::uuid)
             WITH CHECK (organization_id = NULLIF(current_setting('app.org_id', true), '')::uuid);
     """)
 
+    op.execute("ALTER TABLE membership ENABLE ROW LEVEL SECURITY;")
+    op.execute("ALTER TABLE membership FORCE ROW LEVEL SECURITY;")
     op.execute("""
-        ALTER TABLE membership ENABLE ROW LEVEL SECURITY;
-        ALTER TABLE membership FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_isolation_membership ON membership
             FOR ALL
             USING (organization_id = NULLIF(current_setting('app.org_id', true), '')::uuid)

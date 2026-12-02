@@ -19,6 +19,7 @@ def verify_evidence_spans(
 
     Returns:
         (verified_spans, calibrated_confidence_scores, needs_review)
+
     """
     if not raw_text:
         return [], {"overall": 0.0}, True

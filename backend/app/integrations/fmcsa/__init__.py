@@ -1,11 +1,10 @@
-"""Official FMCSA Integration Adapter."""
+"""FMCSA Carrier and Broker Verification Integrations."""
 
 from app.integrations.fmcsa.client import (
     FMCSAClient,
     FMCSAClientError,
     FMCSANetworkError,
     FMCSARateLimitError,
-    MockFMCSAClient,
     OfficialFMCSAClient,
 )
 from app.integrations.fmcsa.models import FMCSARecord
@@ -16,6 +15,5 @@ __all__ = [
     "FMCSANetworkError",
     "FMCSARateLimitError",
     "FMCSARecord",
-    "MockFMCSAClient",
     "OfficialFMCSAClient",
 ]

@@ -34,9 +34,7 @@ class AssistantChatResponse(BaseModel):
     looked_at: list[ToolCallTrace] = Field(default_factory=list)
     injection_blocked: bool = False
     untrusted_data_sanitized: bool = False
-    disclaimer: str = (
-        "Grounded on tenant records only. Does not evaluate HOS compliance or auto-send external messages."
-    )
+    disclaimer: str = "Grounded on tenant records only. Does not evaluate HOS compliance or auto-send external messages."
     remaining_session_budget: int
 
 

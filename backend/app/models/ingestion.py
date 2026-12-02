@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.sqlite import JSON as SQLiteJSON
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import JSON, Uuid
+from sqlalchemy.types import Uuid
 
 from app.db.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, UUIDMixin
 
@@ -33,7 +33,7 @@ class InboundAddress(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDeleteMix
 
     # Optional sender domain allowlist (e.g. ["chrobinson.com", "tql.com"])
     allowed_domains: Mapped[list[str] | None] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         nullable=True,
     )
 
@@ -103,7 +103,7 @@ class Message(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDeleteMixin):
 
     # Metadata & Extracted Payload
     extra_metadata: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         default=dict,
         nullable=False,
     )

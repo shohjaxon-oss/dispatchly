@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from app.integrations.fmcsa.client import MockFMCSAClient
+from tests.unit.fmcsa_stub import StubFMCSAClient as MockFMCSAClient
 from app.integrations.fmcsa.models import FMCSARecord
 from app.models.domain import Broker
 from app.models.verification import BrokerVerification

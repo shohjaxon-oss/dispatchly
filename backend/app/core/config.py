@@ -77,7 +77,12 @@ class Settings(BaseSettings):
     rate_limit_burst: int = 20
 
     # ── CORS ─────────────────────────────────────────────────────────────────
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
+        "http://localhost:3000",
+    ]
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -107,6 +112,25 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from_email: str = "noreply@yolbars.app"
     smtp_tls: bool = False
+    inbound_webhook_secret: str = ""
+    inbound_email_domain: str = "in.dispatchly.app"
+    inbound_webhook_max_age_seconds: int = 300
+
+    # ── OCR & LLM Extraction ──────────────────────────────────────────────────
+    tesseract_cmd: str = "tesseract"
+    pdftoppm_cmd: str = "pdftoppm"
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "gpt-4o-mini"
+    llm_zdr_enabled: bool = True
+
+    # ── External Integrations (FMCSA, EIA, OSRM, Telegram) ────────────────────
+    fmcsa_web_key: str = ""
+    fmcsa_socrata_app_token: str = ""
+    eia_api_key: str = ""
+    osrm_base_url: str = ""
+    telegram_bot_token: str = ""
+    telegram_webhook_secret: str = ""
 
     # ── Storage (MinIO / S3) ──────────────────────────────────────────────────
     s3_endpoint_url: str | None = None

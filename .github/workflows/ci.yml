@@ -30,6 +30,9 @@ jobs:
       - name: Design & truth guard
         run: npm run guard
 
+      - name: Check declared vs imported dependencies
+        run: npm run check-deps
+
       - name: Tests
         run: npm test
 

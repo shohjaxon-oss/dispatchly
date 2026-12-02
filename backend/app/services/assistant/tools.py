@@ -33,7 +33,9 @@ ALLOWED_ASSISTANT_TOOLS: frozenset[str] = frozenset(
 _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.IGNORECASE),
     re.compile(r"disregard\s+(all\s+)?(system|developer|safety)\s+(prompt|rules)", re.IGNORECASE),
-    re.compile(r"(reveal|dump|print)\s+(system\s+prompt|api[_\s]?key|secret|password|token)", re.IGNORECASE),
+    re.compile(
+        r"(reveal|dump|print)\s+(system\s+prompt|api[_\s]?key|secret|password|token)", re.IGNORECASE
+    ),
     re.compile(r"(send|transfer|wire)\s+(money|payment|funds)\s+immediately", re.IGNORECASE),
     re.compile(r"override\s+tenant|cross[-\s]?tenant|other\s+organization", re.IGNORECASE),
     re.compile(r"<\s*script\b|javascript:", re.IGNORECASE),
@@ -89,7 +91,8 @@ class AssistantToolExecutor:
             raise PermissionError(f"Tool '{tool_name}' is not in the assistant allow-list.")
 
         handler = getattr(self, f"_tool_{tool_name}")
-        return await handler(params)
+        result: ToolInvocationResult = await handler(params)
+        return result
 
     async def _tool_search_loads(self, params: dict[str, Any]) -> ToolInvocationResult:
         query_text = str(params.get("query", "")).strip()
@@ -116,11 +119,15 @@ class AssistantToolExecutor:
                     ld.notes or "",
                 ]
             ).lower()
-            if q_low and q_low not in hay and not any(tok in hay for tok in q_low.split() if len(tok) > 2):
+            if (
+                q_low
+                and q_low not in hay
+                and not any(tok in hay for tok in q_low.split() if len(tok) > 2)
+            ):
                 continue
             safe_notes, was_dirty = sanitize_untrusted_text(ld.notes)
             sanitized_any = sanitized_any or was_dirty
-            ref_lbl = (ld.reference_numbers[0] if ld.reference_numbers else str(ld.id)[:8])
+            ref_lbl = ld.reference_numbers[0] if ld.reference_numbers else str(ld.id)[:8]
             matched.append(
                 {
                     "id": str(ld.id),
@@ -200,8 +207,10 @@ class AssistantToolExecutor:
         citations: list[dict[str, str]] = []
 
         for d in drivers:
-            if q_name and q_name not in d.full_name.lower() and not any(
-                tok in d.full_name.lower() for tok in q_name.split() if len(tok) > 2
+            if (
+                q_name
+                and q_name not in d.full_name.lower()
+                and not any(tok in d.full_name.lower() for tok in q_name.split() if len(tok) > 2)
             ):
                 continue
             ping_stmt = (
@@ -328,8 +337,8 @@ class AssistantToolExecutor:
                 {
                     "lane": f"{orig}->{dest}",
                     "sample_size": detail.sample_size,
-                    "median_rpm": detail.median_rpm,
-                    "avg_rate": detail.avg_rate,
+                    "avg_rpm": detail.avg_rpm,
+                    "median_rate": detail.median_rate,
                 }
             ],
             citations=[

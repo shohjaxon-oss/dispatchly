@@ -418,9 +418,9 @@ class RadarAndScorecardService:
                 ordered[-1].state.upper(),
                 lookback_days=period_days,
             )
-            if lane_detail.median_rpm and lane_detail.median_rpm > 0:
+            if lane_detail.avg_rpm and lane_detail.avg_rpm > 0:
                 deltas.append(
-                    (float(ld.target_rpm) - lane_detail.median_rpm) / lane_detail.median_rpm * 100.0
+                    (float(ld.target_rpm) - lane_detail.avg_rpm) / lane_detail.avg_rpm * 100.0
                 )
 
         n_rate = len(deltas)

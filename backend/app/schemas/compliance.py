@@ -80,6 +80,15 @@ class ExpiringItemResponse(BaseModel):
     matched_offset: int | None = None
 
 
+def _default_packet_categories() -> list[ComplianceCategoryLiteral]:
+    return [
+        "authority_letter",
+        "insurance_coi",
+        "w9",
+        "notice_of_assignment",
+    ]
+
+
 class CarrierPacketRequest(BaseModel):
     carrier_id: uuid.UUID
     broker_name: str = Field(..., min_length=1, max_length=255)
@@ -87,12 +96,7 @@ class CarrierPacketRequest(BaseModel):
     approved_by_dispatcher: bool = False
     send_via_email: bool = False
     categories: list[ComplianceCategoryLiteral] = Field(
-        default_factory=lambda: [
-            "authority_letter",
-            "insurance_coi",
-            "w9",
-            "notice_of_assignment",
-        ]
+        default_factory=_default_packet_categories
     )
 
 

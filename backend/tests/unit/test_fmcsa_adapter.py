@@ -7,14 +7,14 @@ import pytest
 from app.integrations.fmcsa.client import (
     FMCSANetworkError,
     FMCSARateLimitError,
-    MockFMCSAClient,
     OfficialFMCSAClient,
 )
+from tests.unit.fmcsa_stub import StubFMCSAClient
 
 
 @pytest.fixture
 def fmcsa_client():
-    return MockFMCSAClient()
+    return StubFMCSAClient()
 
 
 class TestFMCSAAdapter:
@@ -69,11 +69,8 @@ class TestFMCSAAdapter:
         with pytest.raises(FMCSARateLimitError, match="rate limit"):
             await fmcsa_client.get_by_mc("RATELIMIT")
 
-    def test_production_fail_closed_without_key(self, monkeypatch):
-        """In production environment, OfficialFMCSAClient refuses startup without API key."""
-        monkeypatch.setenv("ENVIRONMENT", "production")
-        from app.core.config import get_settings
-        get_settings.cache_clear()
-
-        with pytest.raises(ValueError, match="FMCSA_API_KEY must be configured"):
-            OfficialFMCSAClient(api_key="")
+    def test_socrata_default_without_qcmobile_key(self):
+        """OfficialFMCSAClient uses DOT Socrata Open Data when QCMobile web_key is unset."""
+        client = OfficialFMCSAClient(web_key="", socrata_app_token="")
+        assert client.web_key == ""
+        assert client.SOCRATA_URL.startswith("https://data.transportation.gov/")

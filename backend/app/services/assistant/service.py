@@ -43,16 +43,32 @@ INJECTION_REFUSAL: dict[str, str] = {
 _SESSION_MEMORY: dict[tuple[uuid.UUID, uuid.UUID, str], list[dict[str, str]]] = {}
 
 _STATE_PAIR_RE = re.compile(r"\b([A-Z]{2})\s*(?:->|to|-)\s*([A-Z]{2})\b")
-_RATE_MILES_RE = re.compile(r"\$?\s*(\d{3,5}(?:\.\d{1,2})?)\D+(\d{2,4})\s*(?:mi|miles|mil|мил)", re.IGNORECASE)
-_UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE)
+_RATE_MILES_RE = re.compile(
+    r"\$?\s*(\d{3,5}(?:\.\d{1,2})?)\D+(\d{2,4})\s*(?:mi|miles|mil|мил)", re.IGNORECASE
+)
+_UUID_RE = re.compile(
+    r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE
+)
 
 
-def detect_locale(text: str, explicit: Literal["en", "uz", "ru"] | None = None) -> Literal["en", "uz", "ru"]:
+def detect_locale(
+    text: str, explicit: Literal["en", "uz", "ru"] | None = None
+) -> Literal["en", "uz", "ru"]:
     if explicit in ("en", "uz", "ru"):
         return explicit
     if any("\u0400" <= ch <= "\u04ff" for ch in text):
         return "ru"
-    uz_markers = ("yuk", "haydovchi", "qayerda", "foyda", "hujjat", "qoralama", "yo'nalish", "holat", "tekshir")
+    uz_markers = (
+        "yuk",
+        "haydovchi",
+        "qayerda",
+        "foyda",
+        "hujjat",
+        "qoralama",
+        "yo'nalish",
+        "holat",
+        "tekshir",
+    )
     low = text.lower()
     if any(m in low for m in uz_markers):
         return "uz"
@@ -111,19 +127,31 @@ class GroundedAssistantService:
 
         # 3. Lane Stats
         lane_m = _STATE_PAIR_RE.search(message.upper())
-        if lane_m and any(k in low for k in ("lane", "market", "median", "yo'nalish", "bozor", "рынок", "ставка")):
-            calls.append(("get_lane_stats", {"origin_state": lane_m.group(1), "dest_state": lane_m.group(2)}))
+        if lane_m and any(
+            k in low for k in ("lane", "market", "median", "yo'nalish", "bozor", "рынок", "ставка")
+        ):
+            calls.append(
+                ("get_lane_stats", {"origin_state": lane_m.group(1), "dest_state": lane_m.group(2)})
+            )
 
         # 4. Document Status (BOL/POD/Ratecon)
-        if any(k in low for k in ("bol", "pod", "document", "doc", "ratecon", "hujjat", "документ")):
+        if any(
+            k in low for k in ("bol", "pod", "document", "doc", "ratecon", "hujjat", "документ")
+        ):
             calls.append(("get_document_status", {"query": message}))
 
         # 5. Driver Status
-        if any(k in low for k in ("driver", "gps", "location", "haydovchi", "qayerda", "водитель", "где")):
+        if any(
+            k in low
+            for k in ("driver", "gps", "location", "haydovchi", "qayerda", "водитель", "где")
+        ):
             calls.append(("get_driver_status", {"query": message}))
 
         # 6. Broker Verification & Scorecard
-        if any(k in low for k in ("broker", "mc#", "mc-", "scorecard", "verify", "tekshir", "брокер", "провер")):
+        if any(
+            k in low
+            for k in ("broker", "mc#", "mc-", "scorecard", "verify", "tekshir", "брокер", "провер")
+        ):
             calls.append(("get_broker_verification_and_scorecard", {"query": message}))
 
         # 7. Specific Load or Load Search
@@ -182,7 +210,7 @@ class GroundedAssistantService:
 
         all_records = [rec for r in results for rec in r.records]
         all_citations = [
-            CitationItem(**c)  # type: ignore[arg-type]
+            CitationItem(**c)
             for r in results
             for c in r.citations
         ]

@@ -33,7 +33,7 @@ def test_production_fail_closed_without_token(monkeypatch):
     monkeypatch.setenv("YOLBARS_JWT_SECRET_KEY", "real_production_jwt_signing_key_32chars_long_xyz")
     monkeypatch.setenv("YOLBARS_DB_ENCRYPTION_KEY", "real_production_db_encryption_key_32chars_abc")
     monkeypatch.setenv("YOLBARS_ENVIRONMENT", "production")
-    monkeypatch.delenv("YOLBARS_TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.setenv("YOLBARS_TELEGRAM_BOT_TOKEN", "")
 
     from app.core.config import get_settings
     get_settings.cache_clear()

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import AsyncGenerator
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -18,33 +20,44 @@ _session_factory: async_sessionmaker[AsyncSession] | None = None
 
 
 async def init_db() -> None:
-    """Create the engine and session factory. Called once at startup."""
+    """Create the PostgreSQL engine and session factory. Called once at startup."""
     global _engine, _session_factory
     settings = get_settings()
     db_url = str(settings.database_url)
-
-    # SQLite does not support connection pool parameters — use StaticPool instead.
     if db_url.startswith("sqlite"):
-        from sqlalchemy.pool import StaticPool
-        _engine = create_async_engine(
-            db_url,
-            connect_args={"check_same_thread": False},
-            poolclass=StaticPool,
-            echo=settings.debug,
+        raise RuntimeError(
+            "SQLite is prohibited per Z1 PostgreSQL-only policy. "
+            "Configure YOLBARS_DATABASE_URL=postgresql+asyncpg://..."
         )
-    else:
-        _engine = create_async_engine(
-            db_url,
-            pool_size=settings.database_pool_size,
-            max_overflow=settings.database_max_overflow,
-            pool_timeout=settings.database_pool_timeout,
-            pool_pre_ping=True,
-            echo=settings.debug,
-        )
+
+    _engine = create_async_engine(
+        db_url,
+        pool_size=settings.database_pool_size,
+        max_overflow=settings.database_max_overflow,
+        pool_timeout=settings.database_pool_timeout,
+        pool_pre_ping=True,
+        echo=settings.debug,
+    )
     _session_factory = async_sessionmaker(
         _engine,
         class_=AsyncSession,
         expire_on_commit=False,
+    )
+
+
+async def set_rls_org_id(session: AsyncSession, organization_id: uuid.UUID) -> None:
+    """Bind tenant context to the current PostgreSQL transaction for RLS enforcement."""
+    await session.execute(
+        text("SELECT set_config('app.org_id', :org_id, true)"),
+        {"org_id": str(organization_id)},
+    )
+
+
+async def set_rls_user_id(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Bind authenticated user context for pre-tenant membership lookup during login."""
+    await session.execute(
+        text("SELECT set_config('app.user_id', :user_id, true)"),
+        {"user_id": str(user_id)},
     )
 
 

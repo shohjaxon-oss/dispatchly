@@ -8,10 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import func, select, update
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models.auth import Membership, UserAccount
+from app.models.auth import Membership
 from app.models.notification import (
     Notification,
     NotificationDeliveryLog,
@@ -23,6 +20,8 @@ from app.services.notification.catalog import (
     get_event_spec,
 )
 from app.services.outbox_service import OutboxService
+from sqlalchemy import func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
 
@@ -165,13 +164,13 @@ class NotificationService:
         recipients_rule: str,
     ) -> list[uuid.UUID]:
         """Resolve tenant user IDs matching the catalog recipient rule (e.g. role:dispatcher)."""
-        roles = []
+        roles: list[str] = []
         for part in recipients_rule.split(","):
             part = part.strip()
             if part.startswith("role:"):
                 role_name = part.replace("role:", "")
                 if role_name == "all":
-                    roles = []
+                    roles.clear()
                     break
                 roles.append(role_name)
 
@@ -244,7 +243,6 @@ class NotificationService:
                 continue
 
             # Determine active channels for this user & event
-            channels_to_use: list[str] = []
             user_event_prefs = (pref.channel_preferences or {}).get(event_type, {})
 
             in_quiet = is_in_quiet_hours(now, pref)
@@ -407,7 +405,7 @@ class NotificationService:
         )
         res = await self.db.execute(stmt)
         await self.db.flush()
-        return res.rowcount
+        return int(getattr(res, "rowcount", 0) or 0)
 
     async def mark_all_as_read(
         self,
@@ -426,7 +424,7 @@ class NotificationService:
         )
         res = await self.db.execute(stmt)
         await self.db.flush()
-        return res.rowcount
+        return int(getattr(res, "rowcount", 0) or 0)
 
     async def get_unread_count(
         self,

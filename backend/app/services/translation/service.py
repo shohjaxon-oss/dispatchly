@@ -9,8 +9,7 @@ Always marks output as machine-generated to enforce human verification.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass
 
 from app.services.translation.glossary import (
     INVARIANT_TERMS,
@@ -51,9 +50,15 @@ class TranslationService:
         if cyrillic_chars > len(clean) * 0.2:
             return "ru"
 
-        uz_markers = ("o'z", "g'a", "qil", "yet", "yuk", "manzil", "bol", "kerak", "dam", "tirband")
+        # Use Uzbek-specific Latin diacritics and whole-word freight/function tokens
+        # so English words like "yet", "bold", "damage" are never misclassified as Uzbek.
         lower = clean.lower()
-        if any(marker in lower for marker in uz_markers):
+        if re.search(r"\b\w*(?:o'|g'|oʻ|gʻ)\w*\b", lower):
+            return "uz"
+        uz_word_pattern = re.compile(
+            r"\b(?:yuk|manzil|kerak|tirbandlik|qildim|qilyapman|yetdim|yetkazib|bo'ldi|dam\s+olish|haydovchi|jo'nat)\b"
+        )
+        if uz_word_pattern.search(lower):
             return "uz"
 
         return "en"

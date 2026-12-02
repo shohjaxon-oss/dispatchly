@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any
+
+import httpx
+
+from app.core.config import get_settings
 
 # Major freight hub geographic coordinates (lat, lon) for gazetteer routing
 US_CITY_COORDINATES: dict[str, tuple[float, float]] = {
@@ -99,6 +102,25 @@ class RoutingService:
                 is_estimated=False,
             )
 
+        osrm_base = get_settings().osrm_base_url.strip().rstrip("/")
+        if osrm_base:
+            try:
+                loaded_osrm = self._osrm_miles(orig_coords, dest_coords, osrm_base)
+                dh_osrm = 0
+                if driver_city and driver_state:
+                    driver_coords = self.resolve_city_coords(driver_city, driver_state)
+                    if driver_coords:
+                        dh_osrm = self._osrm_miles(driver_coords, orig_coords, osrm_base)
+                return RouteResult(
+                    loaded_miles=loaded_osrm,
+                    deadhead_miles=dh_osrm,
+                    total_miles=loaded_osrm + dh_osrm,
+                    source="osrm_highway",
+                    is_estimated=False,
+                )
+            except Exception:
+                pass
+
         gc_distance = haversine_miles(orig_coords, dest_coords)
         loaded_miles = int(round(gc_distance * HIGHWAY_CIRCUITY_FACTOR))
 
@@ -119,3 +141,14 @@ class RoutingService:
             source="gazetteer_highway_circuity",
             is_estimated=True,
         )
+
+    def _osrm_miles(self, p1: tuple[float, float], p2: tuple[float, float], osrm_base: str) -> int:
+        url = f"{osrm_base}/route/v1/driving/{p1[1]},{p1[0]};{p2[1]},{p2[0]}"
+        with httpx.Client(timeout=4.0) as client:
+            resp = client.get(url, params={"overview": "false"})
+            resp.raise_for_status()
+            data = resp.json()
+        routes = data.get("routes") or []
+        if not routes:
+            raise ValueError("No OSRM route returned")
+        return max(1, int(round(float(routes[0]["distance"]) / 1609.344)))

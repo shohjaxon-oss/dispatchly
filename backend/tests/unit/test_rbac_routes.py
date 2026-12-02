@@ -114,6 +114,8 @@ PROTECTED_PATHS = {
     "/v1/public/loads",
     "/v1/public/brokers",
     "/v1/public/invoices",
+    "/v1/audit-logs",
+    "/v1/audit-logs/verify",
 }
 
 

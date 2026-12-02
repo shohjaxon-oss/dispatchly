@@ -3,20 +3,21 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated
+from collections.abc import Callable
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import CurrentUser, get_current_user, require_role
-from app.db.session import get_session
+from app.db.session import get_session, set_rls_org_id
 from app.models.domain import Broker, Load
 from app.models.invoicing import Invoice
 from app.models.public_api import TenantApiKey, WebhookDeliveryLog, WebhookEndpoint
 from app.schemas.public_api import (
-    ApiKeyCreateRequest,
     ApiKeyCreatedResponse,
+    ApiKeyCreateRequest,
     ApiKeyResponse,
     ExportRequest,
     ExportResponse,
@@ -47,14 +48,16 @@ def _pub_svc(
     return PublicApiService(db=db, organization_id=user.org_id)
 
 
-def require_api_scope(scope: str):
+def require_api_scope(scope: str) -> Callable[..., Any]:
     """Dependency enforcing TenantApiKey authentication and explicit route scope."""
 
     async def _dep(
         db: Annotated[AsyncSession, Depends(get_session)],
         x_api_key: Annotated[str, Header(alias="X-API-Key")] = "",
     ) -> TenantApiKey:
-        return await PublicApiService.authenticate_raw_key(db, x_api_key, scope)
+        key_row = await PublicApiService.authenticate_raw_key(db, x_api_key, scope)
+        await set_rls_org_id(db, key_row.organization_id)
+        return key_row
 
     return _dep
 
@@ -77,9 +80,7 @@ async def create_api_key(
     svc: Annotated[PublicApiService, Depends(_pub_svc)],
     user: Annotated[CurrentUser, Depends(require_role("admin", "owner", "superuser"))],
 ) -> ApiKeyCreatedResponse:
-    key_row, raw_key = await svc.create_api_key(
-        body, actor_id=user.user_id, actor_email=user.email
-    )
+    key_row, raw_key = await svc.create_api_key(body, actor_id=user.user_id, actor_email=user.email)
     resp = ApiKeyCreatedResponse.model_validate(key_row, from_attributes=True)
     resp.raw_key = raw_key
     return resp
@@ -105,9 +106,7 @@ async def revoke_api_key(
     svc: Annotated[PublicApiService, Depends(_pub_svc)],
     user: Annotated[CurrentUser, Depends(require_role("admin", "owner", "superuser"))],
 ) -> ApiKeyResponse:
-    key_row = await svc.revoke_api_key(
-        key_id, actor_id=user.user_id, actor_email=user.email
-    )
+    key_row = await svc.revoke_api_key(key_id, actor_id=user.user_id, actor_email=user.email)
     return ApiKeyResponse.model_validate(key_row)
 
 
@@ -126,9 +125,7 @@ async def register_webhook(
     svc: Annotated[PublicApiService, Depends(_pub_svc)],
     user: Annotated[CurrentUser, Depends(require_role("admin", "owner", "superuser"))],
 ) -> WebhookEndpointCreatedResponse:
-    ep, raw_secret = await svc.register_webhook(
-        body, actor_id=user.user_id, actor_email=user.email
-    )
+    ep, raw_secret = await svc.register_webhook(body, actor_id=user.user_id, actor_email=user.email)
     return WebhookEndpointCreatedResponse(
         id=ep.id,
         url=ep.url,
@@ -177,10 +174,12 @@ async def replay_webhook_delivery(
     orig = await db.get(WebhookDeliveryLog, delivery_id)
     if not orig or orig.organization_id != user.org_id:
         from app.schemas.errors import NotFoundError
+
         raise NotFoundError(f"Delivery log {delivery_id} not found")
     ep = await db.get(WebhookEndpoint, orig.endpoint_id)
     if not ep or ep.organization_id != user.org_id:
         from app.schemas.errors import NotFoundError
+
         raise NotFoundError("Webhook endpoint not found")
     svc = PublicApiService(db=db, organization_id=user.org_id)
     replayed = await svc.dispatch_webhook_event(
@@ -196,7 +195,9 @@ async def replay_webhook_delivery(
 async def export_tenant_data(
     body: ExportRequest,
     svc: Annotated[PublicApiService, Depends(_pub_svc)],
-    user: Annotated[CurrentUser, Depends(require_role("dispatcher", "admin", "owner", "superuser"))],
+    user: Annotated[
+        CurrentUser, Depends(require_role("dispatcher", "admin", "owner", "superuser"))
+    ],
 ) -> ExportResponse:
     return await svc.export_data(body, actor_id=user.user_id, actor_email=user.email)
 

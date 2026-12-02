@@ -1,7 +1,7 @@
 services:
   # ── PostgreSQL 16 ───────────────────────────────────────────────────────────
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.6-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: yolbars
@@ -20,7 +20,7 @@ services:
 
   # ── Redis ───────────────────────────────────────────────────────────────────
   redis:
-    image: redis:7-alpine
+    image: redis:7.4-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -34,7 +34,7 @@ services:
 
   # ── MinIO (S3-compatible object storage) ────────────────────────────────────
   minio:
-    image: minio/minio:latest
+    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -53,7 +53,7 @@ services:
 
   # ── Mailpit (local SMTP + web UI) ───────────────────────────────────────────
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.21.4
     restart: unless-stopped
     ports:
       - "1025:1025"   # SMTP

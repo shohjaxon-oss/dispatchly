@@ -15,8 +15,8 @@ from app.schemas.assistant import (
     AssistantFeedbackRequest,
     AssistantFeedbackResponse,
 )
-from app.services.audit_service import AuditService
 from app.services.assistant.service import GroundedAssistantService
+from app.services.audit_service import AuditService
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 

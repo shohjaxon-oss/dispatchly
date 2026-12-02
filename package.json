@@ -8,14 +8,16 @@
     "build": "vite build",
     "lint": "eslint .",
     "guard": "node scripts/guard.js",
+    "check-deps": "node scripts/check_declared_deps.mjs",
     "claims": "node tests/claims/run-claims.mjs",
     "test": "vitest run && node tests/claims/run-claims.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run guard && npm run build && npm test && npm audit --omit=dev",
+    "verify": "npm run lint && npm run typecheck && npm run guard && npm run check-deps && npm run build && npm test && npm audit --omit=dev",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
+    "@tanstack/react-query": "^5.108.4",
     "@types/leaflet": "^1.9.22",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.446.0",

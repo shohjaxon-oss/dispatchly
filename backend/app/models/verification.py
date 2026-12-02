@@ -7,9 +7,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.sqlite import JSON as SQLiteJSON
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import JSON, Uuid
+from sqlalchemy.types import Uuid
 
 from app.db.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, UUIDMixin
 
@@ -48,7 +48,7 @@ class BrokerVerification(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDelet
     endpoint: Mapped[str] = mapped_column(String(500), nullable=False)
     retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     raw_payload: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         default=dict,
         nullable=False,
     )
@@ -88,7 +88,7 @@ class VerificationSignal(Base, UUIDMixin, TenantMixin, TimestampMixin):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     evidence_data: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         default=dict,
         nullable=False,
     )

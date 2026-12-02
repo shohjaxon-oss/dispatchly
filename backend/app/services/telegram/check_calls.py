@@ -7,9 +7,7 @@ overdue status escalation, and broker update draft generation with human-in-the-
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, time, timezone
-from typing import Any
-
+from datetime import UTC, datetime, time
 
 # Default quiet hours: 22:00 to 06:00 (10 PM to 6 AM)
 DEFAULT_QUIET_START = time(22, 0)
@@ -98,7 +96,7 @@ class CheckCallScheduler:
             last_ping_at=last_ping_at,
             hours_since_last_ping=round(elapsed_hours, 2),
             next_check_due_at=datetime.fromtimestamp(
-                last_ping_at.timestamp() + interval_hours * 3600, tz=timezone.utc
+                last_ping_at.timestamp() + interval_hours * 3600, tz=UTC
             ),
             urgency_level=urgency,
         )

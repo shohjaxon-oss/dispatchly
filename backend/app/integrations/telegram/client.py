@@ -10,11 +10,10 @@ Implements Telegram Bot API specifications with rate limits:
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 import httpx
-
 from app.core.config import get_settings
 
 
@@ -163,7 +162,7 @@ class OfficialTelegramBotClient:
                 retry_after = int(resp.headers.get("Retry-After", "1"))
                 raise TelegramRateLimitError("Rate limit exceeded", retry_after=retry_after)
             resp.raise_for_status()
-            return resp.json()
+            return dict(resp.json())
 
     async def get_file(self, file_id: str) -> dict[str, Any]:
         if not self.bot_token:
@@ -173,7 +172,7 @@ class OfficialTelegramBotClient:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             resp = await client.get(url, params={"file_id": file_id})
             resp.raise_for_status()
-            return resp.json()
+            return dict(resp.json())
 
     async def download_file(self, file_path: str) -> bytes:
         if not self.bot_token:

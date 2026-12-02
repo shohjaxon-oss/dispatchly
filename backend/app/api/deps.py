@@ -8,9 +8,11 @@ from typing import Annotated, Any
 
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError
+from jwt import PyJWTError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import decode_token
+from app.db.session import get_session, set_rls_org_id
 from app.schemas.errors import ForbiddenError, UnauthorizedError
 
 _bearer = HTTPBearer(auto_error=False)
@@ -36,12 +38,13 @@ class CurrentUser:
 
 async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    db: Annotated[AsyncSession, Depends(get_session)],
 ) -> CurrentUser:
     if credentials is None:
         raise UnauthorizedError("Missing Authorization header")
     try:
         payload = decode_token(credentials.credentials)
-    except JWTError as exc:
+    except PyJWTError as exc:
         raise UnauthorizedError(f"Invalid or expired token: {exc}") from exc
 
     if payload.get("type") != "access":
@@ -58,6 +61,8 @@ async def get_current_user(
     except (KeyError, ValueError) as exc:
         raise UnauthorizedError(f"Malformed token claims: {exc}") from exc
 
+    # Enforce PostgreSQL Row-Level Security tenant context for this request transaction
+    await set_rls_org_id(db, user.org_id)
     return user
 
 

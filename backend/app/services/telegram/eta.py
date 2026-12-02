@@ -40,7 +40,7 @@ class DriverETAService:
         current_time: datetime.datetime | None = None,
         driver_delay_minutes: int = 0,
     ) -> ETAResult:
-        now = current_time or datetime.datetime.now(datetime.timezone.utc)
+        now = current_time or datetime.datetime.now(datetime.UTC)
         driver_delay_minutes = max(0, driver_delay_minutes)
 
         inputs = {

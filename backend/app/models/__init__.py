@@ -24,13 +24,6 @@ from app.models.invoicing import (
     InvoicePayment,
     InvoiceSequence,
 )
-from app.models.telegram import (
-    DriverChannel,
-    DriverLinkToken,
-    DriverLocationPing,
-    TelegramUpdateLog,
-)
-from app.models.verification import BrokerVerification, VerificationSignal
 from app.models.notification import (
     Notification,
     NotificationDeliveryLog,
@@ -38,6 +31,13 @@ from app.models.notification import (
 )
 from app.models.public_api import TenantApiKey, WebhookDeliveryLog, WebhookEndpoint
 from app.models.radar import LaneMatch, SavedLaneSearch
+from app.models.telegram import (
+    DriverChannel,
+    DriverLinkToken,
+    DriverLocationPing,
+    TelegramUpdateLog,
+)
+from app.models.verification import BrokerVerification, VerificationSignal
 
 __all__ = [
     "Attachment",

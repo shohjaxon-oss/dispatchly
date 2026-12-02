@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import io
-import mimetypes
 import uuid
-from typing import BinaryIO
+from typing import Any, ClassVar
 
 import bleach
-from app.core.config import get_settings
-from app.schemas.errors import ConflictError, ValidationError
 
+from app.core.config import get_settings
+from app.schemas.errors import ValidationError
 
 # Permitted upload extensions
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".heic", ".txt", ".eml"}
@@ -56,7 +55,6 @@ def detect_malicious_content(content: bytes, filename: str) -> tuple[bool, str |
 
     # 4. Decompression / Zip bomb / Polyglot header check
     # Check for embedded zip or gzip header in a claimed pdf or image file
-    ext = mimetypes.guess_extension(filename) or ""
     lower_name = filename.lower()
     if lower_name.endswith((".pdf", ".png", ".jpg", ".jpeg", ".heic", ".txt")):
         if content.startswith(b"PK\x03\x04") and not lower_name.endswith(".zip"):
@@ -68,15 +66,15 @@ def detect_malicious_content(content: bytes, filename: str) -> tuple[bool, str |
 class StorageService:
     """Provides secure object storage operations for tenant assets with S3/MinIO backend."""
 
-    _local_fallback_store: dict[str, bytes] = {}
-    _minio_unreachable: bool = False
+    _local_fallback_store: ClassVar[dict[str, bytes]] = {}
+    _minio_unreachable: ClassVar[bool] = False
 
     def __init__(self, org_id: uuid.UUID) -> None:
         self.org_id = org_id
         self.settings = get_settings()
-        self._client = None
+        self._client: Any = None
 
-    def _get_client(self):
+    def _get_client(self) -> Any:
         """Lazy initialization of MinIO / S3 client."""
         if StorageService._minio_unreachable:
             raise RuntimeError("MinIO unreachable")
@@ -161,7 +159,7 @@ class StorageService:
             client = self._get_client()
             resp = client.get_object(self.settings.s3_bucket_name, storage_key)
             try:
-                return resp.read()
+                return bytes(resp.read())
             finally:
                 resp.close()
                 resp.release_conn()
@@ -177,10 +175,12 @@ class StorageService:
         try:
             from datetime import timedelta
             client = self._get_client()
-            return client.presigned_get_object(
-                self.settings.s3_bucket_name,
-                storage_key,
-                expires=timedelta(seconds=expires_seconds),
+            return str(
+                client.presigned_get_object(
+                    self.settings.s3_bucket_name,
+                    storage_key,
+                    expires=timedelta(seconds=expires_seconds),
+                )
             )
         except Exception:
             # Return synthetic expiring signed endpoint for local/offline testing

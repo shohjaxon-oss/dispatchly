@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import hmac
 import hashlib
+import hmac
 import uuid
 from typing import Annotated
 
@@ -13,13 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import CurrentUser, get_current_user
 from app.core.config import get_settings
 from app.db.session import get_session
-from app.models.ingestion import InboundAddress, Message
-from app.schemas.errors import ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError
+from app.models.ingestion import Message
+from app.schemas.errors import (
+    UnauthorizedError,
+)
 from app.schemas.ingestion import (
     AttachmentResponse,
     InboundAddressCreate,
     InboundAddressResponse,
-    IngestionJobResponse,
     MessageResponse,
     MessageUpdate,
     PasteMessageRequest,
@@ -47,24 +48,37 @@ async def inbound_webhook(
     payload: PostmarkInboundWebhook,
     db: Annotated[AsyncSession, Depends(get_session)],
     x_postmark_signature: Annotated[str | None, Header()] = None,
+    x_webhook_timestamp: Annotated[str | None, Header()] = None,
 ) -> dict[str, str | bool]:
     """Inbound email receiver endpoint.
 
-    Authenticates webhook provider signature (rejects forged calls) and processes inbound message.
+    Authenticates mandatory webhook HMAC signature + optional replay timestamp.
     """
     settings = get_settings()
+    webhook_secret = settings.inbound_webhook_secret.strip()
+    if not webhook_secret:
+        raise UnauthorizedError("Inbound webhook secret is not configured")
+    if not x_postmark_signature:
+        raise UnauthorizedError("Missing inbound webhook signature")
 
-    # If webhook signing secret is configured, verify HMAC signature
-    webhook_secret = getattr(settings, "inbound_webhook_secret", None) or "dev-inbound-webhook-secret"
-    if x_postmark_signature:
-        body_bytes = await request.body()
-        expected = hmac.new(
-            webhook_secret.encode("utf-8"),
-            body_bytes,
-            hashlib.sha256,
-        ).hexdigest()
-        if not hmac.compare_digest(expected, x_postmark_signature):
-            raise UnauthorizedError("Invalid inbound webhook signature")
+    if x_webhook_timestamp is not None:
+        import time
+
+        try:
+            ts = int(x_webhook_timestamp)
+        except ValueError as exc:
+            raise UnauthorizedError("Invalid webhook timestamp header") from exc
+        if abs(time.time() - ts) > settings.inbound_webhook_max_age_seconds:
+            raise UnauthorizedError("Stale inbound webhook timestamp")
+
+    body_bytes = await request.body()
+    expected = hmac.new(
+        webhook_secret.encode("utf-8"),
+        body_bytes,
+        hashlib.sha256,
+    ).hexdigest()
+    if not hmac.compare_digest(expected, x_postmark_signature):
+        raise UnauthorizedError("Invalid inbound webhook signature")
 
     # Ingestion service with dummy org (will be resolved strictly from recipient token)
     svc = IngestionService(db, uuid.uuid4())
@@ -89,7 +103,7 @@ async def create_address(
 ) -> InboundAddressResponse:
     addr = await svc.create_inbound_address(data)
     await db.commit()
-    email_addr = f"{addr.local_part}@in.yolbars.app"
+    email_addr = f"{addr.local_part}@{get_settings().inbound_email_domain}"
     return InboundAddressResponse(
         id=addr.id,
         organization_id=addr.organization_id,
@@ -292,7 +306,7 @@ async def update_message(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[AsyncSession, Depends(get_session)],
 ) -> MessageResponse:
-    m = await svc.update_message(
+    await svc.update_message(
         message_id,
         status=data.status,
         carrier_id=data.carrier_id,
@@ -319,17 +333,17 @@ async def paste_message(
 
 @router.post("/upload", response_model=MessageResponse, status_code=status.HTTP_201_CREATED)
 async def upload_file(
+    svc: Annotated[IngestionService, Depends(_svc)],
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
     file: UploadFile = File(...),
     carrier_id: uuid.UUID | None = None,
     load_id: uuid.UUID | None = None,
-    svc: Annotated[IngestionService, Depends(_svc)] = None,
-    user: Annotated[CurrentUser, Depends(get_current_user)] = None,
-    db: Annotated[AsyncSession, Depends(get_session)] = None,
 ) -> MessageResponse:
     content = await file.read()
     # Create wrapper message
-    from app.models.ingestion import Attachment, IngestionJob, Message
-    import hashlib
+
+    from app.models.ingestion import Attachment
 
     storage = StorageService(user.org_id)
     att_key, sha256_hash, size_bytes = storage.upload_bytes(

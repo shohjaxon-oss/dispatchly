@@ -13,7 +13,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal
+from typing import Any
 
 import httpx
 from sqlalchemy import select
@@ -24,7 +24,6 @@ from app.models.domain import Broker, Load
 from app.models.invoicing import Invoice
 from app.models.public_api import TenantApiKey, WebhookDeliveryLog, WebhookEndpoint
 from app.schemas.errors import (
-    ConflictError,
     ForbiddenError,
     NotFoundError,
     RateLimitError,
@@ -236,15 +235,11 @@ class PublicApiService:
         bucket = _KEY_RATE_BUCKETS[key_row.id]
         bucket[:] = [t for t in bucket if now_ts - t < 60.0]
         if len(bucket) >= key_row.rate_limit_per_min:
-            raise RateLimitError(
-                f"API key rate limit ({key_row.rate_limit_per_min}/min) exceeded."
-            )
+            raise RateLimitError(f"API key rate limit ({key_row.rate_limit_per_min}/min) exceeded.")
         bucket.append(now_ts)
 
         if required_scope not in (key_row.scopes or []):
-            raise ForbiddenError(
-                f"API key lacks required scope '{required_scope}'."
-            )
+            raise ForbiddenError(f"API key lacks required scope '{required_scope}'.")
 
         key_row.last_used_at = datetime.now(UTC)
         await db.flush()
@@ -293,9 +288,7 @@ class PublicApiService:
         return ep, raw_secret
 
     async def list_webhooks(self) -> list[WebhookEndpoint]:
-        stmt = select(WebhookEndpoint).where(
-            WebhookEndpoint.organization_id == self.org_id
-        )
+        stmt = select(WebhookEndpoint).where(WebhookEndpoint.organization_id == self.org_id)
         return list((await self.db.scalars(stmt)).all())
 
     async def dispatch_webhook_event(
@@ -375,7 +368,7 @@ class PublicApiService:
         except Exception as err:
             endpoint.consecutive_failures += 1
             log.error_message = str(err)[:500]
-            backoff_sec = min(3600, (2 ** attempt) * 30)
+            backoff_sec = min(3600, (2**attempt) * 30)
             if endpoint.consecutive_failures >= MAX_WEBHOOK_CONSECUTIVE_FAILURES:
                 log.status = "dead_letter"
                 endpoint.is_active = False
@@ -408,7 +401,11 @@ class PublicApiService:
     ) -> ExportResponse:
         rows: list[dict[str, Any]] = []
         if req.entity == "loads":
-            stmt = select(Load).where(Load.organization_id == self.org_id, Load.deleted_at.is_(None)).limit(req.limit)
+            stmt = (
+                select(Load)
+                .where(Load.organization_id == self.org_id, Load.deleted_at.is_(None))
+                .limit(req.limit)
+            )
             for ld in (await self.db.scalars(stmt)).all():
                 rows.append(
                     {
@@ -420,8 +417,12 @@ class PublicApiService:
                     }
                 )
         elif req.entity == "brokers":
-            stmt = select(Broker).where(Broker.organization_id == self.org_id, Broker.deleted_at.is_(None)).limit(req.limit)
-            for b in (await self.db.scalars(stmt)).all():
+            broker_stmt = (
+                select(Broker)
+                .where(Broker.organization_id == self.org_id, Broker.deleted_at.is_(None))
+                .limit(req.limit)
+            )
+            for b in (await self.db.scalars(broker_stmt)).all():
                 rows.append(
                     {
                         "id": str(b.id),
@@ -431,8 +432,12 @@ class PublicApiService:
                     }
                 )
         elif req.entity == "invoices":
-            stmt = select(Invoice).where(Invoice.organization_id == self.org_id, Invoice.deleted_at.is_(None)).limit(req.limit)
-            for inv in (await self.db.scalars(stmt)).all():
+            inv_stmt = (
+                select(Invoice)
+                .where(Invoice.organization_id == self.org_id, Invoice.deleted_at.is_(None))
+                .limit(req.limit)
+            )
+            for inv in (await self.db.scalars(inv_stmt)).all():
                 rows.append(
                     {
                         "id": str(inv.id),
@@ -515,7 +520,11 @@ class PublicApiService:
                         if rate_val < 0:
                             raise ValueError("negative")
                     except ValueError:
-                        errors.append(ImportRowIssue(row_number=idx, error=f"Invalid target_rate '{rate_raw}'"))
+                        errors.append(
+                            ImportRowIssue(
+                                row_number=idx, error=f"Invalid target_rate '{rate_raw}'"
+                            )
+                        )
                         continue
                 valid_records.append(
                     {
@@ -541,7 +550,12 @@ class PublicApiService:
             resource_type=req.entity,
             actor_id=actor_id,
             actor_email=actor_email,
-            payload={"dry_run": req.dry_run, "total": total, "valid": len(valid_records), "created": created},
+            payload={
+                "dry_run": req.dry_run,
+                "total": total,
+                "valid": len(valid_records),
+                "created": created,
+            },
         )
         return ImportResponse(
             entity=req.entity,

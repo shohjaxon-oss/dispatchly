@@ -61,9 +61,7 @@ class InvoiceSequence(Base, UUIDMixin, TenantMixin, TimestampMixin):
     prefix: Mapped[str] = mapped_column(
         String(20), default="INV", server_default="INV", nullable=False
     )
-    last_number: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
+    last_number: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
 
 
 class Invoice(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDeleteMixin, VersionMixin):
@@ -221,9 +219,7 @@ class InvoicePayment(Base, UUIDMixin, TenantMixin, TimestampMixin):
     )
     amount_usd: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    payment_method: Mapped[str] = mapped_column(
-        String(40), default="ach_manual", nullable=False
-    )
+    payment_method: Mapped[str] = mapped_column(String(40), default="ach_manual", nullable=False)
     reference: Mapped[str | None] = mapped_column(String(120), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     recorded_by: Mapped[uuid.UUID | None] = mapped_column(

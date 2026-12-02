@@ -99,13 +99,23 @@ async def yolbars_error_handler(request: Request, exc: YolbarsError) -> ORJSONRe
 
 
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> ORJSONResponse:
+    safe_errors: list[dict[str, Any]] = []
+    for err in exc.errors():
+        item = dict(err)
+        if isinstance(item.get("ctx"), dict):
+            item["ctx"] = {
+                k: str(v) if isinstance(v, BaseException) else v
+                for k, v in item["ctx"].items()
+            }
+        safe_errors.append(item)
+
     problem = ProblemDetail(
-        type="https://yolbars.app/errors/validation",
+        type="https://dispatchly.app/errors/validation",
         title="Validation Error",
         status=422,
         detail="The request body or parameters failed validation schema.",
         instance=str(request.url),
-        extensions={"errors": exc.errors()},
+        extensions={"errors": safe_errors},
     )
     return ORJSONResponse(
         content=problem.model_dump(exclude_none=True),

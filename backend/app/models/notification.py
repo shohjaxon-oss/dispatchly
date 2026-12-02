@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text
-from sqlalchemy.dialects.sqlite import JSON as SQLiteJSON
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.types import JSON, Uuid
+from sqlalchemy.types import Uuid
 
 from app.db.base import Base, TenantMixin, TimestampMixin, UUIDMixin
 
@@ -35,14 +35,14 @@ class Notification(Base, UUIDMixin, TenantMixin, TimestampMixin):
 
     # Safe sanitized metadata
     payload: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         nullable=False,
         default=dict,
     )
 
     dedupe_key: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     channels: Mapped[list[str]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         nullable=False,
         default=list,
     )
@@ -100,7 +100,7 @@ class NotificationPreference(Base, UUIDMixin, TenantMixin, TimestampMixin):
 
     # {event_type: {"in_app": True, "email": False, "telegram": True}}
     channel_preferences: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(SQLiteJSON(), "sqlite"),
+        JSONB,
         nullable=False,
         default=dict,
     )

@@ -1,20 +1,17 @@
-# Known Gaps
+# Known Gaps & Remediation Roadmap (Updated 2026-12-02)
 
-Tracked from the Step 01 audit baseline (commit `73e8825`):
+Tracked against the 2026-11-28 Full Audit (`commit ac25cc4`) and Step 08 completion:
 
-1. **No backend service:** There is no FastAPI application, PostgreSQL schema managed by Alembic, Redis/arq worker pool, or `/v1` API contract.
-2. **Insecure legacy migration:** `supabase/migrations/20261124100514_create_yolbars_console_tables.sql` enables RLS with `USING (true)` / `WITH CHECK (true)` for `anon`, allowing unrestricted read/write/delete if deployed.
-3. **No real authentication or RBAC:** Login currently sets a `localStorage` flag with no JWT verification, MFA, or tenant-scoped permissions.
-4. **Hard-coded / fabricated outputs:**
-   - `aiParser.ts` returns hard-coded defaults (`Chicago -> Dallas`, `$2450`, `0.91` confidence).
-   - `fmcsa.ts` uses an internal mock table and name heuristics instead of official FMCSA data with provenance and `"unknown"` states.
-   - `calculator.ts`, `MarketIntelView.tsx`, and `LoadHubView.tsx` rely on hard-coded rates, lanes, and sample loads.
-   - `FloatingChatWidget.tsx`, `ConnectEmailModal.tsx`, and `StripeCheckoutModal.tsx` simulate responses with `setTimeout` and prefilled form data.
-5. **Personal data and third-party branding in source:** Competitor name/logo (`Numeo`), replica comments, personal email/name, and test card placeholders exist in source files (scheduled for removal in Task 01.2).
-6. **TypeScript, guard, dependency, and test gaps:**
-   - `npm run typecheck` fails with 5 TypeScript errors across `FloatingChatWidget.tsx`, `NewLoadModal.tsx`, and `dataService.ts`.
-   - `npm run guard` (`scripts/guard.js`) emits 297 warnings and exits `0`.
-   - `npm audit --omit=dev` flags a high advisory in transitive `ws`.
-   - Zero automated unit, integration, or E2E tests; no CI workflow.
-7. **No AI evaluation or safety controls:** No golden dataset, no prompt-injection tests, no outbox approval audit trail, and no PII scrubbing.
-8. **No observability, backups, or deployment runbooks:** No Sentry/OpenTelemetry, no load tests, no restore drill, and repository visibility is currently public (manual human action required to make private).
+## P0 / Critical Architecture & Security Gaps
+1. **Alembic Migrations & Real PostgreSQL (`Z1`):** Migrations `0001_initial_schema.py` and `0002_domain_schema.py` cover 16 core tables; Step 04–08 ORM tables (ingestion, extraction, verification, telegram, documents, notifications, invoicing, compliance, radar, public_api) still need Alembic revisions and `testcontainers` PostgreSQL integration tests (currently unit tests mock `AsyncSession`).
+2. **RLS Enforcement (`Z1`):** PostgreSQL RLS policies expect `current_setting('app.org_id')`, which must be executed per-request via `SET LOCAL app.org_id` under a non-superuser app role.
+3. **Auth & Middleware Durability (`Z1`):** Replace `python-jose` (CVE advisories) with `PyJWT`, move rate-limiting and `X-Idempotency-Key` stores from in-memory dicts to Redis, and add DB immutability triggers on `audit_log`.
+4. **Inbound & Telegram Webhook Secrets (`Z2`, `Z5`):** Make inbound webhook signatures & timestamps strictly mandatory in all environments, and remove dev fallback secrets.
+5. **Mock/Stub Defaults in Production Paths (`Z2`–`Z4`):**
+   - `MockOcrDriver` is currently wired as default OCR (`Z2`).
+   - Extraction engine uses regex patterns instead of live LLM calls (`Z3`).
+   - `VerificationService` defaults to `MockFMCSAClient()`, `RoutingService` uses a 20-city gazetteer + `1.22` circuity factor, and `FuelPriceService` uses constant `$3.582` (`Z4`).
+   - Run `python scripts/no_fakes_guard.py` to audit remaining fake defaults.
+6. **Notification & Scheduler Workers (`Z5`):** Email and Telegram delivery workers and recurring `arq` check-call/expiry cron jobs are defined at service level and require live worker scheduling.
+7. **Full-Text Search Indexes (`Z1`/`Z6`):** `search_service.py` currently filters with `ILIKE`; production 1M-row p95 targets require PostgreSQL `tsvector` + `pg_trgm` GIN indexes in Alembic.
+8. **Billing & Release Hardening (`Z7`):** Billing (`BillingView.tsx`), analytics admin, load tests, and backup restore drills arrive in Steps 09–10.

@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime
 import os
 import uuid
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
@@ -47,22 +47,11 @@ async def telegram_webhook(
     """
     settings = get_settings()
     configured_secret = (
-        getattr(settings, "telegram_webhook_secret", None)
-        or os.getenv("YOLBARS_TELEGRAM_WEBHOOK_SECRET")
-        or "dev_telegram_secret"
-    )
+        settings.telegram_webhook_secret
+        or os.getenv("YOLBARS_TELEGRAM_WEBHOOK_SECRET", "")
+    ).strip()
 
-    env = getattr(settings, "environment", "development")
-    if os.getenv("ENVIRONMENT") == "production" or os.getenv("YOLBARS_ENVIRONMENT") == "production":
-        env = "production"
-
-    if env == "production" and (not configured_secret or configured_secret == "dev_telegram_secret"):
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="TELEGRAM_WEBHOOK_SECRET must be configured in production environment.",
-        )
-
-    if x_telegram_bot_api_secret_token != configured_secret:
+    if not configured_secret or x_telegram_bot_api_secret_token != configured_secret:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Invalid or missing Telegram webhook secret token.",
@@ -188,7 +177,7 @@ async def generate_driver_link_token(
         driver_id=driver_id,
         expires_hours=48,
     )
-    expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=48)
+    expires_at = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=48)
     return LinkTokenResponse(
         driver_id=driver_id,
         raw_token=raw_token,
@@ -213,7 +202,7 @@ async def get_driver_channel(
     channel = res.scalar_one_or_none()
     if not channel:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Driver channel not linked")
-    return channel
+    return DriverChannelResponse.model_validate(channel)
 
 
 @router.post("/drivers/{driver_id}/channel/unlink", status_code=status.HTTP_204_NO_CONTENT)

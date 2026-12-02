@@ -17,9 +17,7 @@ class SavedLaneSearch(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDeleteMi
     """Tenant-configured saved lane filter evaluated against incoming tenant loads."""
 
     __tablename__ = "saved_lane_search"
-    __table_args__ = (
-        Index("ix_saved_lane_org_active", "organization_id", "is_active"),
-    )
+    __table_args__ = (Index("ix_saved_lane_org_active", "organization_id", "is_active"),)
 
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     origin_states: Mapped[list[str]] = mapped_column(

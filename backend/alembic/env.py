@@ -8,8 +8,9 @@ from logging.config import fileConfig
 from alembic import context
 
 # Import all models so autogenerate can detect them
+import app.models  # noqa: F401
+from app.core.config import get_settings
 from app.db.base import Base
-from app.models import audit, auth, domain  # noqa: F401
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
@@ -17,6 +18,9 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+# Allow runtime YOLBARS_DATABASE_URL to override alembic.ini
+config.set_main_option("sqlalchemy.url", str(get_settings().database_url))
 
 target_metadata = Base.metadata
 

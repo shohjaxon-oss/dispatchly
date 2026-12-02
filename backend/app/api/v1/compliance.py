@@ -91,11 +91,7 @@ async def upload_compliance_document(
     """Upload a versioned compliance document (OCR dates require human confirmation)."""
     content = await file.read()
     filename = file.filename or f"compliance_{uuid.uuid4().hex[:8]}.pdf"
-    mime_type = (
-        file.content_type
-        or mimetypes.guess_type(filename)[0]
-        or "application/octet-stream"
-    )
+    mime_type = file.content_type or mimetypes.guess_type(filename)[0] or "application/octet-stream"
     doc = await svc.upload_document(
         carrier_id=carrier_id,
         doc_category=doc_category,
@@ -168,12 +164,10 @@ async def build_carrier_onboarding_packet(
     ],
 ) -> CarrierPacketResponse:
     """Assemble confirmed carrier compliance documents into a broker onboarding packet."""
-    packet_bytes, sha256_hex, complete, missing, included, queued = (
-        await svc.build_carrier_packet(
-            req=body,
-            actor_id=user.user_id,
-            actor_email=user.email,
-        )
+    packet_bytes, sha256_hex, complete, missing, included, queued = await svc.build_carrier_packet(
+        req=body,
+        actor_id=user.user_id,
+        actor_email=user.email,
     )
     return CarrierPacketResponse(
         complete=complete,

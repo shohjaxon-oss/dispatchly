@@ -482,9 +482,9 @@ def upgrade() -> None:
         "load_event",
     ]
     for table in tables:
+        op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;")
+        op.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY;")
         op.execute(f"""
-            ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;
-            ALTER TABLE {table} FORCE ROW LEVEL SECURITY;
             CREATE POLICY tenant_isolation_{table} ON {table}
                 FOR ALL
                 USING (organization_id = NULLIF(current_setting('app.org_id', true), '')::uuid)

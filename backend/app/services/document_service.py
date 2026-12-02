@@ -102,7 +102,7 @@ class DocumentService:
             event_type="note",
             text=f"Document uploaded: {document_type.upper()} ({filename}) via {created_via}",
             payload={"document_id": str(doc.id), "document_type": document_type, "filename": filename},
-            occurred_at=datetime.datetime.now(datetime.timezone.utc),
+            occurred_at=datetime.datetime.now(datetime.UTC),
         )
         self.db.add(event)
         await self.db.commit()
@@ -143,7 +143,7 @@ class DocumentService:
             text=f"Document confirmed: {doc.document_type.upper()} ({doc.original_filename})"
             + (f" Notes: {notes}" if notes else ""),
             payload={"document_id": str(doc.id), "status": "confirmed"},
-            occurred_at=datetime.datetime.now(datetime.timezone.utc),
+            occurred_at=datetime.datetime.now(datetime.UTC),
         )
         self.db.add(event)
         await self.db.commit()
@@ -170,7 +170,7 @@ class DocumentService:
             actor_id=reviewer_id,
             text=f"Document rejected: {doc.document_type.upper()} ({doc.original_filename}). Reason: {reason or 'Unspecified'}",
             payload={"document_id": str(doc.id), "status": "rejected", "reason": reason},
-            occurred_at=datetime.datetime.now(datetime.timezone.utc),
+            occurred_at=datetime.datetime.now(datetime.UTC),
         )
         self.db.add(event)
         await self.db.commit()

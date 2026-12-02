@@ -8,18 +8,16 @@ Never invents synthetic national averages or mock rates.
 from __future__ import annotations
 
 import datetime
-import math
 import statistics
 import uuid
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
-
 from app.models.domain import Load
 from app.schemas.analytics import BrokerRateSummary, LaneDetailResponse, LaneSummary
 from app.services.routing.service import RoutingService
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 COMMITTED_STATUSES = {
     "booked",
@@ -199,7 +197,7 @@ class LaneAnalyticsService:
         )
 
     async def _fetch_tenant_loads(self, org_id: uuid.UUID, lookback_days: int) -> list[Load]:
-        cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=lookback_days)
+        cutoff = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=lookback_days)
         stmt = (
             select(Load)
             .where(

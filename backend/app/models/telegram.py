@@ -13,10 +13,9 @@ from sqlalchemy import (
     Index,
     Numeric,
     String,
-    Text,
 )
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, SoftDeleteMixin, TenantMixin, TimestampMixin, UUIDMixin
 
@@ -87,7 +86,7 @@ class DriverLinkToken(Base, UUIDMixin, TenantMixin, TimestampMixin):
 
     @property
     def is_expired(self) -> bool:
-        return datetime.datetime.now(datetime.timezone.utc) >= self.expires_at
+        return datetime.datetime.now(datetime.UTC) >= self.expires_at
 
     @property
     def is_used(self) -> bool:

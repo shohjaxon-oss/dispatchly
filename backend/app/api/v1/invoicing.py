@@ -42,9 +42,7 @@ async def list_invoices(
     offset: int = Query(0, ge=0),
 ) -> list[InvoiceResponse]:
     """List tenant invoices filtered by status or broker."""
-    items = await svc.list_invoices(
-        status=status, broker_id=broker_id, limit=limit, offset=offset
-    )
+    items = await svc.list_invoices(status=status, broker_id=broker_id, limit=limit, offset=offset)
     return [InvoiceResponse.model_validate(i) for i in items]
 
 
@@ -97,9 +95,7 @@ async def download_invoice_pdf(
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="{inv.invoice_number}.pdf"'
-        },
+        headers={"Content-Disposition": f'attachment; filename="{inv.invoice_number}.pdf"'},
     )
 
 
@@ -166,9 +162,7 @@ async def void_invoice(
     invoice_id: uuid.UUID,
     body: InvoiceVoidRequest,
     svc: Annotated[InvoicingService, Depends(_inv_svc)],
-    user: Annotated[
-        CurrentUser, Depends(require_role("admin", "owner", "superuser"))
-    ],
+    user: Annotated[CurrentUser, Depends(require_role("admin", "owner", "superuser"))],
 ) -> InvoiceResponse:
     """Void a draft/sent invoice with audit reason."""
     inv = await svc.void_invoice(

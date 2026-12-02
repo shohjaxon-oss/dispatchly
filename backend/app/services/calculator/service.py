@@ -7,7 +7,7 @@ and objective comparison against tenant-configured targets.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 
@@ -48,8 +48,8 @@ class ProfitCalculatorService:
         other_cost_per_mile: float = 0.45,
         target_min_rpm: float = 2.10,
         target_margin_pct: float = 15.0,
-        fuel_source: str = "us_eia_weekly_diesel",
-        routing_source: str = "osrm_highway",
+        fuel_source: str = "unknown",
+        routing_source: str = "unknown",
     ) -> ProfitResult:
         deadhead_miles = max(0, deadhead_miles)
         total_miles = (loaded_miles + deadhead_miles) if (loaded_miles is not None and loaded_miles > 0) else None

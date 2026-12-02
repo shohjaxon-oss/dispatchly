@@ -21,3 +21,9 @@ dist-ssr
 *.sln
 *.sw?
 .env
+*.db
+*.sqlite
+*.sqlite3
+coverage.xml
+.coverage
+htmlcov/

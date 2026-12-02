@@ -98,13 +98,9 @@ class ComplianceDocument(Base, UUIDMixin, TenantMixin, TimestampMixin, SoftDelet
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Privacy & retention metadata
-    is_sensitive_driver_cred: Mapped[bool] = mapped_column(
-        Boolean, default=False, nullable=False
-    )
+    is_sensitive_driver_cred: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     privacy_notice: Mapped[str | None] = mapped_column(Text, nullable=True)
-    retention_until: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    retention_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     alerted_offsets: Mapped[list[int]] = mapped_column(
         JSONB, default=list, server_default="[]", nullable=False
@@ -120,9 +116,7 @@ class CompliancePolicySetting(Base, UUIDMixin, TenantMixin, TimestampMixin):
     """Per-tenant compliance monitoring offsets, retention, and optional driver cred toggle."""
 
     __tablename__ = "compliance_policy_setting"
-    __table_args__ = (
-        Index("uq_compliance_policy_org", "organization_id", unique=True),
-    )
+    __table_args__ = (Index("uq_compliance_policy_org", "organization_id", unique=True),)
 
     alert_offsets_days: Mapped[list[int]] = mapped_column(
         JSONB, default=lambda: [30, 14, 7], server_default="[30, 14, 7]", nullable=False

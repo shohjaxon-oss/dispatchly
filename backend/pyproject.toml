@@ -28,10 +28,16 @@ dependencies = [
     "arq>=0.26.0",
 
     # Auth / security
-    "python-jose[cryptography]>=3.3.0",
+    "PyJWT[crypto]>=2.10.0",
     "passlib[bcrypt]>=1.7.4",
     "pyotp>=2.9.0",
     "httpx>=0.27.0",
+    "bleach>=6.0.0",
+    "cryptography>=43.0.0",
+
+    # Storage & PDF
+    "minio>=7.2.0",
+    "pypdf>=5.0.0",
 
     # Observability
     "structlog>=24.4.0",
@@ -50,6 +56,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "aiosqlite>=0.20.0",
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
     "pytest-cov>=5.0.0",

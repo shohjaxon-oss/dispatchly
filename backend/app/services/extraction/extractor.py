@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from app.services.extraction.evidence_verifier import verify_evidence_spans
+from app.services.extraction.llm_client import LlmExtractionClient
 from app.services.extraction.sanitizer import sanitize_raw_input
 from app.services.extraction.validators import (
     US_STATES,
@@ -45,8 +46,58 @@ def classify_message_type(text: str) -> str:
 class ExtractionService:
     """High-integrity structured extraction engine with offline deterministic grounding."""
 
-    def __init__(self) -> None:
-        pass
+    def __init__(self, llm_client: LlmExtractionClient | None = None) -> None:
+        self.llm_client = llm_client or LlmExtractionClient()
+
+    async def extract_async(
+        self,
+        raw_text: str,
+        received_at: datetime | None = None,
+        sender_email: str | None = None,
+    ) -> dict[str, Any]:
+        """Run ZDR LLM extraction when configured, grounded by deterministic verification."""
+        base_result = self.extract(raw_text, received_at=received_at, sender_email=sender_email)
+        llm_data = await self.llm_client.extract_structured(base_result["raw_text"])
+        if not llm_data:
+            base_result["extraction_provider"] = "deterministic_fallback"
+            return base_result
+
+        merged = dict(base_result["extracted_data"])
+        for key in (
+            "origin",
+            "destination",
+            "intermediate_stops",
+            "equipment",
+            "weight_lbs",
+            "length_ft",
+            "commodity",
+            "temperature_range",
+            "rate_total_usd",
+            "miles",
+            "broker",
+            "reference_numbers",
+            "special_requirements",
+        ):
+            if llm_data.get(key) is not None and merged.get(key) in (None, [], {}):
+                merged[key] = llm_data[key]
+        if merged.get("rate_total_usd") and merged.get("miles"):
+            merged["rate_per_mile_usd"] = round(float(merged["rate_total_usd"]) / float(merged["miles"]), 2)
+
+        verified_spans, confidence_scores, needs_review = verify_evidence_spans(
+            raw_text=base_result["raw_text"],
+            evidence_spans=base_result["evidence_spans"],
+            extracted_data=merged,
+            message_type=str(llm_data.get("message_type") or base_result["message_type"]),
+        )
+        return {
+            "message_type": str(llm_data.get("message_type") or base_result["message_type"]),
+            "extracted_data": merged,
+            "confidence_scores": confidence_scores,
+            "evidence_spans": verified_spans,
+            "needs_review": needs_review,
+            "raw_text": base_result["raw_text"],
+            "extraction_provider": f"llm:{self.llm_client.model}",
+        }
 
     def extract(
         self,
@@ -208,13 +259,16 @@ class ExtractionService:
             if val and val.lower() not in ["the", "this"]:
                 ref_numbers.append(val)
 
+        length_match = re.search(r"\b(48|53)\s*(?:'|ft\b|foot\b|feet\b)", cleaned_text, re.IGNORECASE)
+        extracted_length_ft = int(length_match.group(1)) if length_match else None
+
         extracted_data = {
             "origin": origin_data,
             "destination": dest_data,
             "intermediate_stops": [],
             "equipment": equipment,
             "weight_lbs": weight_lbs,
-            "length_ft": 53 if equipment == "dry_van" else None,
+            "length_ft": extracted_length_ft,
             "commodity": commodity,
             "temperature_range": None,
             "rate_total_usd": rate_total_usd,
@@ -240,4 +294,5 @@ class ExtractionService:
             "evidence_spans": verified_spans,
             "needs_review": needs_review,
             "raw_text": cleaned_text,
+            "extraction_provider": "deterministic_fallback",
         }

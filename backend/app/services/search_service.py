@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Any
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -106,7 +105,7 @@ class SearchService:
 
     # 2. Brokers search
     if "brokers" in selected_types:
-      stmt = (
+      broker_stmt = (
           select(Broker)
           .where(
               Broker.organization_id == self.organization_id,
@@ -119,7 +118,7 @@ class SearchService:
           )
           .limit(limit_per_group)
       )
-      brokers = (await self.db.scalars(stmt)).all()
+      brokers = (await self.db.scalars(broker_stmt)).all()
       for b in brokers:
         groups["brokers"].append(
             SearchResultItem(
@@ -138,7 +137,7 @@ class SearchService:
 
     # 3. Carrier clients search
     if "carriers" in selected_types:
-      stmt = (
+      carrier_stmt = (
           select(CarrierClient)
           .where(
               CarrierClient.organization_id == self.organization_id,
@@ -151,7 +150,7 @@ class SearchService:
           )
           .limit(limit_per_group)
       )
-      carriers = (await self.db.scalars(stmt)).all()
+      carriers = (await self.db.scalars(carrier_stmt)).all()
       for c in carriers:
         groups["carriers"].append(
             SearchResultItem(
@@ -172,7 +171,7 @@ class SearchService:
 
     # 4. Drivers search
     if "drivers" in selected_types:
-      stmt = (
+      driver_stmt = (
           select(Driver)
           .where(
               Driver.organization_id == self.organization_id,
@@ -184,7 +183,7 @@ class SearchService:
           )
           .limit(limit_per_group)
       )
-      drivers = (await self.db.scalars(stmt)).all()
+      drivers = (await self.db.scalars(driver_stmt)).all()
       for d in drivers:
         masked_phone = (
             f"***-{d.phone[-4:]}" if d.phone and len(d.phone) >= 4 else "N/A"
@@ -208,32 +207,32 @@ class SearchService:
 
     # 5. Inbound Messages search
     if "messages" in selected_types:
-      stmt = (
+      msg_stmt = (
           select(Message)
           .where(
               Message.organization_id == self.organization_id,
               Message.deleted_at.is_(None),
               or_(
                   Message.subject.ilike(pattern),
-                  Message.sender_email.ilike(pattern),
-                  Message.raw_text.ilike(pattern),
+                  Message.sender.ilike(pattern),
+                  Message.clean_text.ilike(pattern),
               ),
           )
           .limit(limit_per_group)
       )
-      messages = (await self.db.scalars(stmt)).all()
+      messages = (await self.db.scalars(msg_stmt)).all()
       for m in messages:
         groups["messages"].append(
             SearchResultItem(
                 id=str(m.id),
                 entity_type="message",
                 title=m.subject or "Untitled Freight Intake",
-                subtitle=f"From: {m.sender_email or 'Direct Upload'}",
+                subtitle=f"From: {m.sender or 'Direct Upload'}",
                 highlights=[f"Match in message {m.subject or ''}"],
                 metadata={
                     "status": m.status,
-                    "received_at": (
-                        m.received_at.isoformat() if m.received_at else None
+                    "created_at": (
+                        m.created_at.isoformat() if m.created_at else None
                     ),
                 },
                 target_tab="inbox",
@@ -242,7 +241,7 @@ class SearchService:
 
     # 6. Documents search
     if "documents" in selected_types and self.user_role != "viewer":
-      stmt = (
+      doc_stmt = (
           select(Document)
           .where(
               Document.organization_id == self.organization_id,
@@ -250,12 +249,11 @@ class SearchService:
               or_(
                   Document.original_filename.ilike(pattern),
                   Document.document_type.ilike(pattern),
-                  Document.extracted_text.ilike(pattern),
               ),
           )
           .limit(limit_per_group)
       )
-      docs = (await self.db.scalars(stmt)).all()
+      docs = (await self.db.scalars(doc_stmt)).all()
       for doc in docs:
         groups["documents"].append(
             SearchResultItem(

@@ -30,7 +30,7 @@ logger = get_logger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+async def lifespan(_fastapi_app: FastAPI) -> AsyncGenerator[None, None]:
     """Startup and shutdown lifecycle hooks."""
     settings = get_settings()
     configure_logging(
@@ -45,17 +45,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     )
 
     await init_db()
-
-    # For SQLite (local dev): auto-create tables if they don't exist.
-    settings2 = get_settings()
-    if str(settings2.database_url).startswith("sqlite"):
-        from app.db.base import Base
-        from app.db.session import get_engine
-        import app.models.auth  # noqa: F401 — register models with Base
-        async with get_engine().begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        logger.info("sqlite tables created (create_all)")
-
     logger.info("database pool ready")
 
     yield
@@ -68,10 +57,10 @@ def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     settings = get_settings()
 
-    app = FastAPI(
+    application = FastAPI(
         title=settings.app_name,
         version="0.1.0",
-        description="YOLBARS Dispatch Platform API",
+        description="Dispatchly Dispatch Platform API",
         docs_url=f"{settings.api_prefix}/docs",
         redoc_url=f"{settings.api_prefix}/redoc",
         openapi_url=f"{settings.api_prefix}/openapi.json",
@@ -82,12 +71,12 @@ def create_app() -> FastAPI:
     )
 
     # ── Exception handlers (RFC 9457 Problem Details) ─────────────────────────
-    app.add_exception_handler(YolbarsError, yolbars_error_handler)  # type: ignore[arg-type]
-    app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
-    app.add_exception_handler(Exception, generic_exception_handler)
+    application.add_exception_handler(YolbarsError, yolbars_error_handler)  # type: ignore[arg-type]
+    application.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
+    application.add_exception_handler(Exception, generic_exception_handler)
 
     # ── Middleware (order: outer to inner) ────────────────────────────────────
-    app.add_middleware(
+    application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
@@ -95,17 +84,17 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Request-Id", "X-Idempotency-Key", "X-RateLimit-Remaining"],
     )
-    app.add_middleware(GZipMiddleware, minimum_size=1024)
-    app.add_middleware(IdempotencyMiddleware)
-    app.add_middleware(RateLimitMiddleware)
-    app.add_middleware(RequestIdMiddleware)
+    application.add_middleware(GZipMiddleware, minimum_size=1024)
+    application.add_middleware(IdempotencyMiddleware)
+    application.add_middleware(RateLimitMiddleware)
+    application.add_middleware(RequestIdMiddleware)
 
     # ── Routers ───────────────────────────────────────────────────────────────
     from app.api.v1 import router as v1_router
 
-    app.include_router(v1_router, prefix=settings.api_prefix)
+    application.include_router(v1_router, prefix=settings.api_prefix)
 
-    return app
+    return application
 
 
 # WSGI/ASGI entry point

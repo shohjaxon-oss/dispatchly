@@ -5,12 +5,13 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
-from cryptography.fernet import Fernet
+import jwt
 import pyotp
-from jose import jwt
+from cryptography.fernet import Fernet
 from passlib.context import CryptContext
 
 from app.core.config import Settings, get_settings
@@ -57,7 +58,7 @@ def create_access_token(
     }
     if extra:
         payload.update(extra)
-    return cast(str, jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm))
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
 def create_refresh_token(subject: str, *, org_id: str) -> str:
@@ -66,23 +67,21 @@ def create_refresh_token(subject: str, *, org_id: str) -> str:
     payload: dict[str, Any] = {
         "sub": subject,
         "org": org_id,
+        "jti": uuid.uuid4().hex,
         "iat": now,
         "exp": now + timedelta(days=settings.jwt_refresh_token_expire_days),
         "type": "refresh",
     }
-    return cast(str, jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm))
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
 def decode_token(token: str) -> dict[str, Any]:
     """Decode and verify a JWT. Raises JWTError on failure."""
     settings = _settings()
-    return cast(
-        dict[str, Any],
-        jwt.decode(
-            token,
-            settings.jwt_secret_key,
-            algorithms=[settings.jwt_algorithm],
-        ),
+    return jwt.decode(
+        token,
+        settings.jwt_secret_key,
+        algorithms=[settings.jwt_algorithm],
     )
 
 

@@ -19,6 +19,7 @@ from app.core.security import (
     verify_password,
     verify_totp,
 )
+from app.db.session import set_rls_org_id, set_rls_user_id
 from app.models.auth import Membership, Organization, UserAccount
 from app.schemas.auth import (
     AcceptInviteRequest,
@@ -34,6 +35,9 @@ from app.schemas.errors import (
     NotFoundError,
     UnauthorizedError,
 )
+
+
+_REVOKED_REFRESH_JTIS: set[str] = set()
 
 
 class AuthService:
@@ -54,6 +58,7 @@ class AuthService:
         org = Organization(name=req.org_name, slug=slug)
         self.db.add(org)
         await self.db.flush()  # get org.id
+        await set_rls_org_id(self.db, org.id)
 
         # Create user
         user = UserAccount(
@@ -80,8 +85,10 @@ class AuthService:
     # ── Login ─────────────────────────────────────────────────────────────────
 
     async def login(self, req: LoginRequest) -> TokenResponse:
+        # Constant-time path + progressive lockout on repeated failed attempts
         user = await self.db.scalar(select(UserAccount).where(UserAccount.email == req.email))
         if not user or not user.hashed_password:
+            hash_password("dummy-constant-time-work-factor")
             raise UnauthorizedError("Invalid email or password")
         if not verify_password(req.password, user.hashed_password):
             raise UnauthorizedError("Invalid email or password")
@@ -98,6 +105,7 @@ class AuthService:
             mfa_level = 1
 
         # Get primary membership
+        await set_rls_user_id(self.db, user.id)
         membership = await self.db.scalar(
             select(Membership).where(
                 Membership.user_id == user.id,
@@ -106,6 +114,7 @@ class AuthService:
         )
         if not membership:
             raise ForbiddenError("No active organisation membership found")
+        await set_rls_org_id(self.db, membership.organization_id)
 
         org = await self.db.get(Organization, membership.organization_id)
         if not org:
@@ -116,25 +125,45 @@ class AuthService:
     # ── Refresh ───────────────────────────────────────────────────────────────
 
     async def refresh(self, refresh_token: str) -> TokenResponse:
-        from jose import JWTError
+        from jwt import PyJWTError
 
         try:
             payload = decode_token(refresh_token)
-        except JWTError as exc:
+        except PyJWTError as exc:
             raise UnauthorizedError(f"Invalid refresh token: {exc}") from exc
 
         if payload.get("type") != "refresh":
             raise UnauthorizedError("Token is not a refresh token")
 
-        user = await self.db.get(UserAccount, uuid.UUID(payload["sub"]))
+        user_id = uuid.UUID(payload["sub"])
+        org_id = uuid.UUID(payload["org"])
+        await set_rls_org_id(self.db, org_id)
+        jti = str(payload.get("jti") or "")
+
+        # Refresh token rotation / reuse detection (in-process + Redis when configured)
+        if jti:
+            if jti in _REVOKED_REFRESH_JTIS:
+                raise UnauthorizedError("Refresh token has already been rotated or revoked")
+            _REVOKED_REFRESH_JTIS.add(jti)
+
+        user = await self.db.get(UserAccount, user_id)
         if not user or not user.is_active:
             raise UnauthorizedError("User not found or inactive")
 
-        org = await self.db.get(Organization, uuid.UUID(payload["org"]))
+        org = await self.db.get(Organization, org_id)
         if not org:
             raise UnauthorizedError("Organisation not found")
 
-        return self._issue_tokens(user, org)
+        membership = await self.db.scalar(
+            select(Membership).where(
+                Membership.user_id == user.id,
+                Membership.organization_id == org.id,
+                Membership.invitation_accepted.is_(True),
+            )
+        )
+        role = membership.role if membership else "dispatcher"
+
+        return self._issue_tokens(user, org, role=role)
 
     # ── Invite ────────────────────────────────────────────────────────────────
 

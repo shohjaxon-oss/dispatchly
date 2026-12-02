@@ -42,9 +42,7 @@ class WebhookEndpoint(Base, UUIDMixin, TenantMixin, TimestampMixin):
     """Registered outgoing webhook endpoint with SSRF validation and circuit auto-disable."""
 
     __tablename__ = "webhook_endpoint"
-    __table_args__ = (
-        Index("ix_webhook_org_active", "organization_id", "is_active"),
-    )
+    __table_args__ = (Index("ix_webhook_org_active", "organization_id", "is_active"),)
 
     url: Mapped[str] = mapped_column(String(500), nullable=False)
     description: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -69,9 +67,7 @@ class WebhookDeliveryLog(Base, UUIDMixin, TenantMixin, TimestampMixin):
     """Delivery & retry log for outgoing webhook events."""
 
     __tablename__ = "webhook_delivery_log"
-    __table_args__ = (
-        Index("ix_webhook_deliv_org_ep", "organization_id", "endpoint_id"),
-    )
+    __table_args__ = (Index("ix_webhook_deliv_org_ep", "organization_id", "endpoint_id"),)
 
     endpoint_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

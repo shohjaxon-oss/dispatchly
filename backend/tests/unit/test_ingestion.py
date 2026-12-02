@@ -15,7 +15,7 @@ from app.schemas.ingestion import (
     PostmarkInboundWebhook,
 )
 from app.services.ingestion_service import IngestionService
-from app.services.ocr_service import DocumentProcessingService, MockOcrDriver
+from app.services.ocr_service import DocumentProcessingService, OcrProcessingError, TesseractOcrDriver
 from app.services.storage_service import (
     StorageSecurityError,
     StorageService,
@@ -81,13 +81,15 @@ def test_storage_tenant_isolation():
 # ── Document & OCR Processing Tests ───────────────────────────────────────────
 
 
-def test_document_processor_mock_ocr():
-    driver = MockOcrDriver()
+def test_document_processor_fails_closed_on_invalid_bytes():
+    driver = TesseractOcrDriver()
     processor = DocumentProcessingService(driver)
 
-    text, conf = processor.extract_from_image(b"", "image/png")
-    assert conf >= 0.8
-    assert "Rate" in text or "Broker" in text
+    with pytest.raises(OcrProcessingError):
+        processor.extract_from_image(b"", "image/png")
+
+    with pytest.raises(OcrProcessingError):
+        processor.extract_from_image(b"not-a-valid-image-garbage", "image/png")
 
 
 # ── Ingestion Service Mock Unit Tests ─────────────────────────────────────────

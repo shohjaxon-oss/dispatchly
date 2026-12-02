@@ -54,9 +54,7 @@ async def create_saved_search(
 async def delete_saved_search(
     search_id: uuid.UUID,
     svc: Annotated[RadarAndScorecardService, Depends(_radar_svc)],
-    _: Annotated[
-        CurrentUser, Depends(require_role("dispatcher", "admin", "owner", "superuser"))
-    ],
+    _: Annotated[CurrentUser, Depends(require_role("dispatcher", "admin", "owner", "superuser"))],
 ) -> None:
     """Delete a saved lane radar search."""
     await svc.delete_saved_search(search_id)

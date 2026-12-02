@@ -124,6 +124,8 @@ def _make_mock_db(org_id: uuid.UUID, broker_id: uuid.UUID) -> AsyncMock:
         m = MagicMock()
         if "from load_document" in sql_str:
             m.all.return_value = [doc_obj]
+        elif "from load_rate_item" in sql_str:
+            m.all.return_value = []
         elif "from driver" in sql_str:
             m.all.return_value = [driver_obj]
         elif "from broker" in sql_str:

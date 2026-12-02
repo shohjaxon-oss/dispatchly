@@ -10,11 +10,10 @@ import re
 import uuid
 from typing import Any
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.audit import OutboxEvent
 from app.services.audit_service import AuditService
 from app.services.outbox_service import OutboxService
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 def extract_numbers_from_text(text: str) -> set[float]:

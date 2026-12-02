@@ -103,9 +103,7 @@ def build_text_pdf(lines: list[tuple[int, str]], title: str = "Document") -> byt
 
         escaped = _pdf_escape(raw_text)
         font_name = "/F2" if font_size >= 12 else "/F1"
-        pages_ops[-1].append(
-            f"BT {font_name} {font_size} Tf 48 {y} Td ({escaped}) Tj ET"
-        )
+        pages_ops[-1].append(f"BT {font_name} {font_size} Tf 48 {y} Td ({escaped}) Tj ET")
         y -= line_height
 
     # Assemble deterministic PDF objects
@@ -119,12 +117,8 @@ def build_text_pdf(lines: list[tuple[int, str]], title: str = "Document") -> byt
     # 1: Catalog, 2: Pages placeholder
     catalog_id = add_obj("")
     pages_id = add_obj("")
-    font1_id = add_obj(
-        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
-    )
-    font2_id = add_obj(
-        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"
-    )
+    font1_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    font2_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>")
 
     page_ids: list[int] = []
     for ops in pages_ops:
@@ -144,12 +138,10 @@ def build_text_pdf(lines: list[tuple[int, str]], title: str = "Document") -> byt
         page_ids.append(page_id)
 
     kids = " ".join(f"{pid} 0 R" for pid in page_ids)
-    objects[catalog_id - 1] = (
-        f"<< /Type /Catalog /Pages {pages_id} 0 R >>"
-    ).encode("latin-1")
-    objects[pages_id - 1] = (
-        f"<< /Type /Pages /Kids [{kids}] /Count {len(page_ids)} >>"
-    ).encode("latin-1")
+    objects[catalog_id - 1] = (f"<< /Type /Catalog /Pages {pages_id} 0 R >>").encode("latin-1")
+    objects[pages_id - 1] = (f"<< /Type /Pages /Kids [{kids}] /Count {len(page_ids)} >>").encode(
+        "latin-1"
+    )
 
     buf = io.BytesIO()
     buf.write(b"%PDF-1.4\n")
@@ -219,9 +211,7 @@ def render_invoice_pdf(data: InvoicePdfInput) -> bytes:
     ]
 
     for desc, qty, rate, amt in data.lines:
-        lines.append(
-            (10, f"{desc[:36]} | {qty:.2f} | ${rate:,.2f} | ${amt:,.2f}")
-        )
+        lines.append((10, f"{desc[:36]} | {qty:.2f} | ${rate:,.2f} | ${amt:,.2f}"))
 
     lines.extend(
         [

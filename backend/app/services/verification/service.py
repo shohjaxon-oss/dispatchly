@@ -3,23 +3,20 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime, timedelta
-from typing import Any
-
-from sqlalchemy import desc, select
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from datetime import UTC, datetime
 
 from app.integrations.fmcsa.client import (
     FMCSAClient,
     FMCSAClientError,
-    MockFMCSAClient,
     OfficialFMCSAClient,
 )
 from app.models.domain import Broker
 from app.models.verification import BrokerVerification, VerificationSignal
 from app.services.audit_service import AuditService
 from app.services.verification.signals import evaluate_signals
+from sqlalchemy import desc, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 
 class VerificationService:
@@ -33,7 +30,7 @@ class VerificationService:
     ) -> None:
         self.db = db
         self.organization_id = organization_id
-        self.fmcsa_client = fmcsa_client or MockFMCSAClient()
+        self.fmcsa_client = fmcsa_client or OfficialFMCSAClient()
 
     async def get_latest_verification(self, broker_id: uuid.UUID) -> BrokerVerification | None:
         """Fetch the most recent immutable verification snapshot for a broker."""

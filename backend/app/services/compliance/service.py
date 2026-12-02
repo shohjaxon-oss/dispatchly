@@ -11,7 +11,7 @@ from pypdf import PdfReader, PdfWriter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.integrations.fmcsa.client import FMCSAClient, FMCSAClientError, MockFMCSAClient
+from app.integrations.fmcsa.client import FMCSAClient, FMCSAClientError, OfficialFMCSAClient
 from app.models.compliance import (
     DRIVER_CREDENTIAL_CATEGORIES,
     ComplianceDocument,
@@ -52,7 +52,7 @@ class ComplianceVaultService:
         self.org_id = organization_id
         self.storage = storage or StorageService(org_id=organization_id)
         self.audit = AuditService(db)
-        self.fmcsa_client = fmcsa_client or MockFMCSAClient()
+        self.fmcsa_client = fmcsa_client or OfficialFMCSAClient()
 
     async def get_or_init_policy(self) -> CompliancePolicySetting:
         stmt = select(CompliancePolicySetting).where(
@@ -79,7 +79,9 @@ class ComplianceVaultService:
         actor_email: str | None = None,
     ) -> CompliancePolicySetting:
         policy = await self.get_or_init_policy()
-        cleaned_offsets = sorted({int(d) for d in payload.alert_offsets_days if int(d) >= 0}, reverse=True)
+        cleaned_offsets = sorted(
+            {int(d) for d in payload.alert_offsets_days if int(d) >= 0}, reverse=True
+        )
         policy.alert_offsets_days = cleaned_offsets or [30, 14, 7]
         policy.retention_days = payload.retention_days
         policy.enable_driver_credentials = payload.enable_driver_credentials
@@ -409,11 +411,7 @@ class ComplianceVaultService:
                 (10, f"Generated At: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}"),
                 (10, f"Included Confirmed Documents ({len(included_docs)}):"),
                 *[(10, f"  - {name}") for name in included_names],
-                *(
-                    [(10, f"Missing Required Categories: {', '.join(missing)}")]
-                    if missing
-                    else []
-                ),
+                *([(10, f"Missing Required Categories: {', '.join(missing)}")] if missing else []),
             ],
             title="Carrier Onboarding Packet",
         )
@@ -481,38 +479,36 @@ class ComplianceVaultService:
                 "queued_for_delivery": queued,
             },
         )
-        return packet_bytes, sha256_hex, len(missing) == 0, missing, included_names, queued
+        return packet_bytes, sha256_hex, len(missing) == 0, [str(m) for m in missing], included_names, queued
 
     async def monitor_carriers_fmcsa(self) -> list[CarrierMonitorCheckResponse]:
         """Periodically re-check tenant's own carriers against FMCSA and alert on changes."""
         stmt = select(CarrierClient).where(
             CarrierClient.organization_id == self.org_id,
             CarrierClient.deleted_at.is_(None),
-            CarrierClient.is_active.is_(True),
+            CarrierClient.status == "active",
         )
         carriers = list((await self.db.scalars(stmt)).all())
         notif_svc = NotificationService(self.db)
         results: list[CarrierMonitorCheckResponse] = []
 
         for c in carriers:
-            prev_status = c.authority_status
+            prev_status = c.status
             new_status = "unknown"
             if c.mc_number or c.dot_number:
                 try:
                     rec = (
-                        await self.fmcsa_client.fetch_by_mc(c.mc_number)
+                        await self.fmcsa_client.get_by_mc(c.mc_number)
                         if c.mc_number
-                        else await self.fmcsa_client.fetch_by_dot(c.dot_number or "")
+                        else await self.fmcsa_client.get_by_dot(c.dot_number or "")
                     )
                     if rec is not None:
-                        new_status = rec.authority_status.lower()
+                        new_status = rec.operating_status.lower()
                 except FMCSAClientError:
                     new_status = "error"
 
-            changed = prev_status is not None and prev_status.lower() != new_status
+            changed = prev_status.lower() != new_status and new_status not in ("unknown", "error")
             alerted = False
-            if new_status not in ("unknown", "error"):
-                c.authority_status = new_status
             if changed:
                 await notif_svc.emit_event(
                     event_type="broker_status_change",

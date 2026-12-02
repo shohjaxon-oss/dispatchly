@@ -6,6 +6,7 @@ from fastapi import APIRouter
 
 from app.api.v1.analytics import router as analytics_router
 from app.api.v1.assistant import router as assistant_router
+from app.api.v1.audit import router as audit_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.brokers import router as brokers_router
 from app.api.v1.calculator import router as calculator_router
@@ -52,4 +53,5 @@ router.include_router(radar_router)
 router.include_router(next_load_router)
 router.include_router(assistant_router)
 router.include_router(public_api_router)
+router.include_router(audit_router)
 
