@@ -127,7 +127,7 @@ ${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !
           <select
             value={selectedCarrierId || ''}
             onChange={(e) => onSelectCarrier(e.target.value || null)}
-            className="rounded border border-line bg-surface px-3 py-2.5 text-xs font-medium text-ink outline-none transition-colors focus:border-ink"
+            className="rounded-lg border border-line bg-surface px-3 py-2.5 text-xs font-medium text-ink outline-none transition-colors focus:border-ink"
           >
             <option value="">Barcha tashuvchilar ({carriers.length})</option>
             {carriers.map((c) => (
@@ -139,12 +139,12 @@ ${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="rounded border border-line bg-surface px-3 py-2 text-xs font-normal font-medium text-text-2">
+          <div className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-normal font-medium text-text-2">
             Smena: <strong>17:00–03:00 EST</strong> · 🟢 Jonli nazorat
           </div>
           <button
             onClick={() => setShowReportModal(true)}
-            className="flex items-center gap-1.5 rounded bg-ink px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
+            className="flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
           >
             <FileText size={13} />
             {t.reportPdf}
@@ -225,12 +225,12 @@ ${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !
                   </td>
                   <td className="px-4 py-2.5">
                     {s.slow && (
-                      <span className="mr-2 inline-flex items-center gap-1 rounded border border-line-dark bg-surface px-2 py-0.5 font-semibold text-ink">
+                      <span className="mr-2 inline-flex items-center gap-1 rounded-lg border border-line-dark bg-surface px-2 py-0.5 font-semibold text-ink">
                         ⚠ {t.flagSlowReply}
                       </span>
                     )}
                     {s.heavyEdit && (
-                      <span className="inline-flex items-center gap-1 rounded border border-line-dark bg-surface px-2 py-0.5 font-semibold text-ink">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-line-dark bg-surface px-2 py-0.5 font-semibold text-ink">
                         ⚠ {t.flagHighEdit}
                       </span>
                     )}
@@ -263,7 +263,7 @@ ${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !
                 </span>
                 <span className="text-muted">({l.broker?.name || 'Broker'})</span>
                 {l.broker?.risk_flag === 'red' && (
-                  <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-lg bg-ink px-1.5 py-0.5 text-[10px] font-bold text-white">
                     XAVFLI BROKER
                   </span>
                 )}
@@ -271,7 +271,7 @@ ${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !
 
               <div className="flex items-center gap-3">
                 <span className="font-normal font-bold text-ink">{money(l.rate_usd)}</span>
-                <span className={`rounded px-2 py-0.5 font-medium ${statusBadgeClasses(l.status)}`}>
+                <span className={`rounded-lg px-2 py-0.5 font-medium ${statusBadgeClasses(l.status)}`}>
                   {t.status[l.status]}
                 </span>
                 <span className="text-muted">{l.dispatcher_name || 'Dispetcher'}</span>
@@ -292,26 +292,26 @@ ${stats.map((s) => `• ${s.name}: ${s.loads} loads · Avg reply: ${s.avgReply !
               </div>
               <button
                 onClick={() => setShowReportModal(false)}
-                className="rounded px-2 py-2.5 text-muted hover:bg-surface hover:text-ink"
+                className="rounded-lg px-2 py-2.5 text-muted hover:bg-surface hover:text-ink"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="my-4 flex-1 overflow-y-auto rounded border border-line bg-surface p-4 font-normal text-xs text-text-2">
+            <div className="my-4 flex-1 overflow-y-auto rounded-lg border border-line bg-surface p-4 font-normal text-xs text-text-2">
               <pre className="whitespace-pre-wrap">{generateReportText()}</pre>
             </div>
 
             <div className="flex items-center justify-end gap-3 border-t border-line pt-3">
               <button
                 onClick={() => setShowReportModal(false)}
-                className="rounded border border-line bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+                className="rounded-lg border border-line bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
               >
                 {t.close}
               </button>
               <button
                 onClick={handleDownloadReport}
-                className="flex items-center gap-1.5 rounded bg-ink px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
+                className="flex items-center gap-1.5 rounded-lg bg-ink px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
               >
                 <Download size={13} />
                 {t.exportReport}

@@ -86,7 +86,7 @@ export function InvoicePacketPanel({ loadId }: Props) {
   });
 
   return (
-    <div className="space-y-3 border border-[var(--color-border)] rounded p-3 bg-[var(--color-bg)] text-xs text-[var(--color-ink)]">
+    <div className="space-y-3 border border-[var(--color-border)] rounded-lg p-3 bg-[var(--color-bg)] text-xs text-[var(--color-ink)]">
       <div className="flex items-center justify-between">
         <div className="font-semibold flex items-center gap-2">
           <FileText size={15} />
@@ -96,7 +96,7 @@ export function InvoicePacketPanel({ loadId }: Props) {
           type="button"
           onClick={() => detentionMutation.mutate()}
           disabled={detentionMutation.isPending}
-          className="px-2 py-1 border border-[var(--color-border)] rounded text-[11px] flex items-center gap-1 hover:border-[var(--color-ink)]"
+          className="px-2 py-1 border border-[var(--color-border)] rounded-lg text-[11px] flex items-center gap-1 hover:border-[var(--color-ink)]"
         >
           <Calculator size={12} />
           <span>Calc Detention</span>
@@ -112,7 +112,7 @@ export function InvoicePacketPanel({ loadId }: Props) {
             type="button"
             onClick={() => createMutation.mutate()}
             disabled={createMutation.isPending}
-            className="w-full py-2 px-3 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
+            className="w-full py-2 px-3 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
           >
             {createMutation.isPending ? 'Creating Draft...' : 'Generate Draft Invoice'}
           </button>
@@ -139,7 +139,7 @@ export function InvoicePacketPanel({ loadId }: Props) {
               type="button"
               onClick={() => packetMutation.mutate(loadInvoice.id)}
               disabled={packetMutation.isPending}
-              className="flex-1 py-1.5 px-2.5 border border-[var(--color-border)] rounded flex items-center justify-center gap-1.5 hover:border-[var(--color-ink)]"
+              className="flex-1 py-1.5 px-2.5 border border-[var(--color-border)] rounded-lg flex items-center justify-center gap-1.5 hover:border-[var(--color-ink)]"
             >
               <FileCheck2 size={13} />
               <span>Check Packet Completeness</span>
@@ -147,7 +147,7 @@ export function InvoicePacketPanel({ loadId }: Props) {
           </div>
 
           {packetMutation.data && (
-            <div className="p-2 border border-[var(--color-border)] rounded text-[11px] flex items-start gap-2">
+            <div className="p-2 border border-[var(--color-border)] rounded-lg text-[11px] flex items-start gap-2">
               {packetMutation.data.complete ? (
                 <CheckCircle2 size={14} className="shrink-0 mt-0.5" />
               ) : (
@@ -170,12 +170,12 @@ export function InvoicePacketPanel({ loadId }: Props) {
                   value={recipientEmail}
                   onChange={(e) => setRecipientEmail(e.target.value)}
                   placeholder="billing@broker.com"
-                  className="px-2 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
                 <select
                   value={channel}
                   onChange={(e) => setChannel(e.target.value as typeof channel)}
-                  className="px-2 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 >
                   <option value="broker_email">Broker Email</option>
                   <option value="factor_email">Factoring Email</option>
@@ -194,7 +194,7 @@ export function InvoicePacketPanel({ loadId }: Props) {
                 type="button"
                 onClick={() => sendMutation.mutate(loadInvoice.id)}
                 disabled={sendMutation.isPending || !approved || !recipientEmail.trim()}
-                className="w-full py-1.5 px-3 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                className="w-full py-1.5 px-3 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
               >
                 <Send size={13} />
                 <span>Queue Approved Invoice</span>
@@ -212,21 +212,21 @@ export function InvoicePacketPanel({ loadId }: Props) {
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(e.target.value)}
                   placeholder="Amount USD"
-                  className="px-2 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
                 <input
                   type="text"
                   value={paymentRef}
                   onChange={(e) => setPaymentRef(e.target.value)}
                   placeholder="ACH / Check Ref"
-                  className="px-2 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => paymentMutation.mutate(loadInvoice.id)}
                 disabled={paymentMutation.isPending || !paymentAmount}
-                className="w-full py-1.5 px-3 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold disabled:opacity-40"
+                className="w-full py-1.5 px-3 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold disabled:opacity-40"
               >
                 Record Manual Payment
               </button>

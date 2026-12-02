@@ -144,7 +144,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setActiveTab('messages')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'messages'
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'messages'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
               }`}
@@ -153,7 +153,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
           </button>
           <button
             onClick={() => setActiveTab('addresses')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'addresses'
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'addresses'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
               }`}
@@ -162,7 +162,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
           </button>
           <button
             onClick={() => setActiveTab('paste')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'paste'
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'paste'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
               }`}
@@ -171,7 +171,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
           </button>
           <button
             onClick={() => setActiveTab('upload')}
-            className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'upload'
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'upload'
                 ? 'bg-ink text-white'
                 : 'bg-surface-card text-muted hover:text-ink border border-line'
               }`}
@@ -195,7 +195,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                   placeholder="Xabarlarni qidirish..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded border border-line bg-surface-card pl-8 pr-3 py-1.5 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-surface-card pl-8 pr-3 py-1.5 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                 />
               </div>
 
@@ -205,7 +205,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
-                    className={`flex-1 rounded py-1 transition-colors ${statusFilter === st
+                    className={`flex-1 rounded-lg py-1 transition-colors ${statusFilter === st
                         ? 'bg-surface-card font-bold text-ink border border-line'
                         : 'text-muted hover:text-ink'
                       }`}
@@ -257,7 +257,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
 
                     <div className="flex items-center gap-2 mt-2">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${m.status === 'new'
+                        className={`rounded-lg px-1.5 py-0.5 text-[10px] font-semibold uppercase ${m.status === 'new'
                             ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
                             : m.status === 'needs_review'
                               ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
@@ -298,11 +298,11 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                     </div>
                     <div className="flex items-center gap-2">
                       {selectedMessage.spf_result === 'pass' && (
-                        <span className="flex items-center gap-1 rounded bg-green-100 dark:bg-green-950 px-2 py-0.5 text-[10px] font-semibold text-green-700 dark:text-green-300">
+                        <span className="flex items-center gap-1 rounded-lg bg-green-100 dark:bg-green-950 px-2 py-0.5 text-[10px] font-semibold text-green-700 dark:text-green-300">
                           <ShieldCheck size={12} /> SPF/DKIM Tasdiqlangan
                         </span>
                       )}
-                      <span className="rounded bg-surface px-2.5 py-1 text-xs font-semibold text-ink border border-line">
+                      <span className="rounded-lg bg-surface px-2.5 py-1 text-xs font-semibold text-ink border border-line">
                         Kanal: {selectedMessage.channel}
                       </span>
                     </div>
@@ -314,7 +314,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                   <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-2">
                     Tozalangan Xabar Matni
                   </h4>
-                  <div className="rounded-md border border-line bg-surface p-4 text-xs font-normal whitespace-pre-wrap text-ink leading-relaxed">
+                  <div className="rounded-lg border border-line bg-surface p-4 text-xs font-normal whitespace-pre-wrap text-ink leading-relaxed">
                     {selectedMessage.clean_text || '(Matn mavjud emas)'}
                   </div>
                 </div>
@@ -344,7 +344,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                           </div>
 
                           <div className="flex items-center gap-2 text-[10px]">
-                            <span className="rounded bg-surface-card px-1.5 py-0.5 border border-line font-medium text-text-2">
+                            <span className="rounded-lg bg-surface-card px-1.5 py-0.5 border border-line font-medium text-text-2">
                               Holat: {att.extraction_status}
                             </span>
                             {att.ocr_confidence && (
@@ -355,7 +355,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                           </div>
 
                           {att.extracted_text && (
-                            <div className="mt-2 max-h-32 overflow-y-auto rounded bg-surface-card p-2 text-[11px] font-normal text-ink border border-line">
+                            <div className="mt-2 max-h-32 overflow-y-auto rounded-lg bg-surface-card p-2 text-[11px] font-normal text-ink border border-line">
                               {att.extracted_text.slice(0, 300)}...
                             </div>
                           )}
@@ -398,7 +398,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
             <button
               onClick={() => createAddrMutation.mutate()}
               disabled={createAddrMutation.isPending}
-              className="flex items-center gap-1.5 rounded bg-ink px-3 py-2 text-xs font-semibold text-white hover:bg-ink-800 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white hover:bg-ink-800 transition-colors"
             >
               <Plus size={14} /> Yangi Inbound Manzil
             </button>
@@ -433,13 +433,13 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => rotateAddrMutation.mutate(addr.id)}
-                    className="flex items-center gap-1 rounded border border-line bg-surface-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface"
+                    className="flex items-center gap-1 rounded-lg border border-line bg-surface-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface"
                   >
                     <RotateCw size={12} /> Yangilash (Rotate)
                   </button>
                   <button
                     onClick={() => revokeAddrMutation.mutate(addr.id)}
-                    className="rounded border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-100"
+                    className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-100"
                   >
                     Bekor qilish (Revoke)
                   </button>
@@ -481,7 +481,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                 placeholder="Masalan: Spot Load Dallas -> Atlanta"
                 value={pasteSubject}
                 onChange={(e) => setPasteSubject(e.target.value)}
-                className="w-full rounded border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
               />
             </div>
 
@@ -492,14 +492,14 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
                 placeholder="Broker xabari matnini shu yerga qo'ying..."
                 value={pasteContent}
                 onChange={(e) => setPasteContent(e.target.value)}
-                className="w-full rounded border border-line bg-surface p-3 text-xs font-normal text-ink focus:border-ink focus:outline-none"
+                className="w-full rounded-lg border border-line bg-surface p-3 text-xs font-normal text-ink focus:border-ink focus:outline-none"
               />
             </div>
 
             <button
               onClick={() => pasteMutation.mutate()}
               disabled={pasteMutation.isPending || !pasteContent.trim()}
-              className="rounded bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800 disabled:opacity-50 transition-colors"
+              className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800 disabled:opacity-50 transition-colors"
             >
               {pasteMutation.isPending ? 'Saqlanmoqda...' : 'Xabarni Qabul Qilish'}
             </button>
@@ -540,7 +540,7 @@ export function IngestionInboxView({ carriers, selectedCarrierId, t, onSelectMes
           <button
             onClick={() => uploadMutation.mutate()}
             disabled={uploadMutation.isPending || !uploadFile}
-            className="rounded bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800 disabled:opacity-50 transition-colors"
+            className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800 disabled:opacity-50 transition-colors"
           >
             {uploadMutation.isPending ? 'Yuklanmoqda & OCR o\'tkazilmoqda...' : 'Faylni Qabul Qilish'}
           </button>

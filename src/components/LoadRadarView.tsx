@@ -121,7 +121,7 @@ export function LoadRadarView() {
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          className="px-3.5 py-2 rounded bg-[var(--color-ink)] text-[var(--color-bg)] text-xs font-semibold flex items-center gap-1.5 self-start"
+          className="px-3.5 py-2 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] text-xs font-semibold flex items-center gap-1.5 self-start"
         >
           <Plus size={14} />
           <span>New Saved Lane</span>
@@ -134,13 +134,13 @@ export function LoadRadarView() {
           Active Saved Searches ({searches.length})
         </div>
         {searches.length === 0 ? (
-          <div className="p-6 border border-[var(--color-border)] rounded text-xs text-[var(--color-grey)] text-center">
+          <div className="p-6 border border-[var(--color-border)] rounded-lg text-xs text-[var(--color-grey)] text-center">
             No saved lane filters configured. Add a lane rule to receive notifications when matching tenant loads arrive.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {searches.map((s) => (
-              <div key={s.id} className="p-3 border border-[var(--color-border)] rounded flex items-start justify-between gap-3 text-xs">
+              <div key={s.id} className="p-3 border border-[var(--color-border)] rounded-lg flex items-start justify-between gap-3 text-xs">
                 <div className="space-y-1">
                   <div className="font-semibold">{s.name}</div>
                   <div className="text-[11px] text-[var(--color-grey)]">
@@ -172,11 +172,11 @@ export function LoadRadarView() {
           Recent Tenant Load Matches ({matches.length})
         </div>
         {matches.length === 0 ? (
-          <div className="p-4 border border-[var(--color-border)] rounded text-xs text-[var(--color-grey)] text-center">
+          <div className="p-4 border border-[var(--color-border)] rounded-lg text-xs text-[var(--color-grey)] text-center">
             No matching tenant loads recorded yet.
           </div>
         ) : (
-          <div className="border border-[var(--color-border)] rounded divide-y divide-[var(--color-border)] text-xs">
+          <div className="border border-[var(--color-border)] rounded-lg divide-y divide-[var(--color-border)] text-xs">
             {matches.map((m) => (
               <div key={m.id} className="p-3 flex items-center justify-between gap-4">
                 <div>
@@ -212,7 +212,7 @@ export function LoadRadarView() {
             <select
               value={selectedBrokerId}
               onChange={(e) => setSelectedBrokerId(e.target.value)}
-              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)] text-xs"
+              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)] text-xs"
             >
               <option value="">Select broker to inspect...</option>
               {(brokersData?.items || []).map((b) => (
@@ -225,7 +225,7 @@ export function LoadRadarView() {
               <button
                 type="button"
                 onClick={handleExportScorecardCsv}
-                className="px-2.5 py-1.5 border border-[var(--color-border)] rounded text-xs flex items-center gap-1 hover:border-[var(--color-ink)]"
+                className="px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg text-xs flex items-center gap-1 hover:border-[var(--color-ink)]"
               >
                 <Download size={13} />
                 <span>CSV</span>
@@ -235,7 +235,7 @@ export function LoadRadarView() {
         </div>
 
         {scorecard && (
-          <div className="border border-[var(--color-border)] rounded p-4 space-y-3 text-xs">
+          <div className="border border-[var(--color-border)] rounded-lg p-4 space-y-3 text-xs">
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
               <div className="font-semibold">{scorecard.broker_name}</div>
               <div className="text-[11px] text-[var(--color-grey)]">
@@ -244,7 +244,7 @@ export function LoadRadarView() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {scorecard.metrics.map((m) => (
-                <div key={m.name} className="p-3 border border-[var(--color-border)] rounded space-y-1">
+                <div key={m.name} className="p-3 border border-[var(--color-border)] rounded-lg space-y-1">
                   <div className="text-[11px] text-[var(--color-grey)] uppercase">{m.name.replace(/_/g, ' ')}</div>
                   <div className="text-base font-bold">
                     {m.status === 'computed' && m.value !== null ? `${m.value} ${m.unit}` : 'Insufficient data'}
@@ -262,7 +262,7 @@ export function LoadRadarView() {
       {/* Create Saved Lane Modal */}
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-          <div className="w-full max-w-md bg-[var(--color-bg)] border border-[var(--color-border)] rounded p-4 space-y-3 text-xs">
+          <div className="w-full max-w-md bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg p-4 space-y-3 text-xs">
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
               <span className="font-semibold text-sm">New Saved Lane Search</span>
               <button type="button" onClick={() => setIsDrawerOpen(false)}>
@@ -275,7 +275,7 @@ export function LoadRadarView() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Rule name (e.g. Midwest to Texas Reefer)"
-                className="w-full px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                className="w-full px-2.5 py-2 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -283,14 +283,14 @@ export function LoadRadarView() {
                   value={originStates}
                   onChange={(e) => setOriginStates(e.target.value)}
                   placeholder="Origin states (e.g. IL, WI)"
-                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
                 <input
                   type="text"
                   value={destStates}
                   onChange={(e) => setDestStates(e.target.value)}
                   placeholder="Dest states (e.g. TX, GA)"
-                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -299,7 +299,7 @@ export function LoadRadarView() {
                   value={equipment}
                   onChange={(e) => setEquipment(e.target.value)}
                   placeholder="Equipment (dry_van, reefer)"
-                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
                 <input
                   type="number"
@@ -307,7 +307,7 @@ export function LoadRadarView() {
                   value={minRpm}
                   onChange={(e) => setMinRpm(e.target.value)}
                   placeholder="Min RPM (e.g. 2.60)"
-                  className="px-2.5 py-2 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                  className="px-2.5 py-2 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
                 />
               </div>
             </div>
@@ -315,7 +315,7 @@ export function LoadRadarView() {
               <button
                 type="button"
                 onClick={() => setIsDrawerOpen(false)}
-                className="px-3 py-1.5 border border-[var(--color-border)] rounded"
+                className="px-3 py-1.5 border border-[var(--color-border)] rounded-lg"
               >
                 Cancel
               </button>
@@ -323,7 +323,7 @@ export function LoadRadarView() {
                 type="button"
                 onClick={() => createMutation.mutate()}
                 disabled={createMutation.isPending}
-                className="px-3 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
+                className="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
               >
                 Save Lane Rule
               </button>

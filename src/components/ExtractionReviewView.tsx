@@ -170,7 +170,7 @@ export function ExtractionReviewView({ initialRawText = '', onLoadCreated }: Pro
                   <span
                     key={idx}
                     onClick={() => setSelectedSpanField(span.field)}
-                    className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-normal transition-colors ${selectedSpanField === span.field
+                    className={`cursor-pointer rounded-lg border px-2 py-1 text-[11px] font-normal transition-colors ${selectedSpanField === span.field
                       ? 'border-primary bg-primary/10 text-primary font-bold'
                       : 'border-line bg-surface text-ink hover:bg-surface-hover'
                       }`}
@@ -272,7 +272,7 @@ export function ExtractionReviewView({ initialRawText = '', onLoadCreated }: Pro
                       <button
                         key={tab}
                         onClick={() => setActiveDraftTab(tab)}
-                        className={`rounded px-2 py-0.5 text-[11px] font-semibold capitalize transition-colors ${activeDraftTab === tab
+                        className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold capitalize transition-colors ${activeDraftTab === tab
                           ? 'bg-ink text-white'
                           : 'bg-surface-card text-muted hover:text-ink'
                           }`}
@@ -283,13 +283,13 @@ export function ExtractionReviewView({ initialRawText = '', onLoadCreated }: Pro
                   </div>
                 </div>
 
-                <div className="rounded border border-line bg-surface-card p-2.5 font-sans text-xs text-ink leading-relaxed">
+                <div className="rounded-lg border border-line bg-surface-card p-2.5 font-sans text-xs text-ink leading-relaxed">
                   {activeDraftContent || 'No draft generated.'}
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-[10px] text-muted">
-                    Hotkeys: <kbd className="rounded border border-line bg-surface px-1">A</kbd> Approve Load &bull; <kbd className="rounded border border-line bg-surface px-1">D</kbd> Approve Draft
+                    Hotkeys: <kbd className="rounded-lg border border-line bg-surface px-1">A</kbd> Approve Load &bull; <kbd className="rounded-lg border border-line bg-surface px-1">D</kbd> Approve Draft
                   </span>
                   <div className="flex gap-2">
                     <button

@@ -124,7 +124,7 @@ export function NotificationPreferencesModal({ isOpen, onClose }: Props) {
                     type="checkbox"
                     checked={quietHoursEnabled}
                     onChange={(e) => setQuietHoursEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded border-[var(--color-border)] accent-[var(--color-ink)] cursor-pointer"
+                    className="w-4 h-4 rounded-lg border-[var(--color-border)] accent-[var(--color-ink)] cursor-pointer"
                   />
                 </div>
 
@@ -188,7 +188,7 @@ export function NotificationPreferencesModal({ isOpen, onClose }: Props) {
                   type="checkbox"
                   checked={digestMode}
                   onChange={(e) => setDigestMode(e.target.checked)}
-                  className="w-4 h-4 rounded border-[var(--color-border)] accent-[var(--color-ink)] cursor-pointer"
+                  className="w-4 h-4 rounded-lg border-[var(--color-border)] accent-[var(--color-ink)] cursor-pointer"
                 />
               </div>
 

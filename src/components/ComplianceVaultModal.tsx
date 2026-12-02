@@ -60,7 +60,7 @@ export function ComplianceVaultModal({ isOpen, carrierId, carrierName, onClose }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-      <div className="w-full max-w-2xl bg-[var(--color-bg)] text-[var(--color-ink)] border border-[var(--color-border)] rounded overflow-hidden flex flex-col max-h-[85vh]">
+      <div className="w-full max-w-2xl bg-[var(--color-bg)] text-[var(--color-ink)] border border-[var(--color-border)] rounded-lg overflow-hidden flex flex-col max-h-[85vh]">
         <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold text-sm">
             <ShieldCheck size={16} />
@@ -77,7 +77,7 @@ export function ComplianceVaultModal({ isOpen, carrierId, carrierName, onClose }
 
         <div className="p-4 overflow-y-auto space-y-4 text-xs">
           {carrierExpiring.length > 0 && (
-            <div className="p-3 border border-[var(--color-border)] rounded bg-[var(--color-bg-sub)] space-y-1">
+            <div className="p-3 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg-sub)] space-y-1">
               <div className="font-semibold flex items-center gap-1.5">
                 <AlertTriangle size={14} />
                 <span>Confirmed Expiring Items ({carrierExpiring.length})</span>
@@ -95,11 +95,11 @@ export function ComplianceVaultModal({ isOpen, carrierId, carrierName, onClose }
               Vault Documents ({docs.length})
             </div>
             {docs.length === 0 ? (
-              <div className="p-4 border border-[var(--color-border)] rounded text-center text-[var(--color-grey)]">
+              <div className="p-4 border border-[var(--color-border)] rounded-lg text-center text-[var(--color-grey)]">
                 No compliance documents uploaded for this carrier yet (authority, COI, W-9, NOA).
               </div>
             ) : (
-              <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded">
+              <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded-lg">
                 {docs.map((doc) => (
                   <div key={doc.id} className="p-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -128,7 +128,7 @@ export function ComplianceVaultModal({ isOpen, carrierId, carrierName, onClose }
                         type="button"
                         onClick={() => confirmMutation.mutate(doc.id)}
                         disabled={confirmMutation.isPending}
-                        className="px-2.5 py-1 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold shrink-0"
                       >
                         Confirm Dates
                       </button>
@@ -152,13 +152,13 @@ export function ComplianceVaultModal({ isOpen, carrierId, carrierName, onClose }
                 value={brokerName}
                 onChange={(e) => setBrokerName(e.target.value)}
                 placeholder="Broker name (e.g. Echo Global)"
-                className="flex-1 px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                className="flex-1 px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
               />
               <button
                 type="button"
                 onClick={() => packetMutation.mutate()}
                 disabled={packetMutation.isPending}
-                className="px-3 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
+                className="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
               >
                 Assemble Packet PDF
               </button>

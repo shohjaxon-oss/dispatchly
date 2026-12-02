@@ -86,7 +86,7 @@ export function DeveloperSettingsPanel() {
   return (
     <div className="space-y-6 text-xs text-[var(--color-ink)]">
       {/* API Keys */}
-      <div className="border border-[var(--color-border)] rounded p-4 bg-[var(--color-bg)] space-y-3">
+      <div className="border border-[var(--color-border)] rounded-lg p-4 bg-[var(--color-bg)] space-y-3">
         <div className="font-semibold text-sm flex items-center gap-2">
           <Key size={15} />
           <span>Tenant API Keys</span>
@@ -97,26 +97,26 @@ export function DeveloperSettingsPanel() {
             value={keyName}
             onChange={(e) => setKeyName(e.target.value)}
             placeholder="Key label (e.g. Accounting Sync)"
-            className="flex-1 px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+            className="flex-1 px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
           />
           <button
             type="button"
             onClick={() => createKeyMutation.mutate()}
             disabled={createKeyMutation.isPending}
-            className="px-3 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
           >
             Create Key
           </button>
         </div>
 
         {createdRawKey && (
-          <div className="p-2.5 border border-[var(--color-border)] rounded bg-[var(--color-bg-sub)]">
+          <div className="p-2.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg-sub)]">
             <div className="font-semibold">Copy API Key Secret (shown once):</div>
             <div className="break-all select-all mt-1">{createdRawKey}</div>
           </div>
         )}
 
-        <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded">
+        <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded-lg">
           {keys.length === 0 ? (
             <div className="p-3 text-[var(--color-grey)]">No tenant API keys issued yet.</div>
           ) : (
@@ -148,7 +148,7 @@ export function DeveloperSettingsPanel() {
       </div>
 
       {/* Outgoing Webhooks */}
-      <div className="border border-[var(--color-border)] rounded p-4 bg-[var(--color-bg)] space-y-3">
+      <div className="border border-[var(--color-border)] rounded-lg p-4 bg-[var(--color-bg)] space-y-3">
         <div className="font-semibold text-sm flex items-center gap-2">
           <Webhook size={15} />
           <span>Outgoing HMAC Webhooks (HTTPS + SSRF Protected)</span>
@@ -159,24 +159,24 @@ export function DeveloperSettingsPanel() {
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             placeholder="https://hooks.yourcompany.com/dispatchly"
-            className="flex-1 px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+            className="flex-1 px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
           />
           <button
             type="button"
             onClick={() => webhookMutation.mutate()}
             disabled={webhookMutation.isPending || !webhookUrl.trim()}
-            className="px-3 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold disabled:opacity-40"
+            className="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold disabled:opacity-40"
           >
             Register
           </button>
         </div>
         {createdWebhookSecret && (
-          <div className="p-2.5 border border-[var(--color-border)] rounded bg-[var(--color-bg-sub)]">
+          <div className="p-2.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg-sub)]">
             <div className="font-semibold">Webhook Signing Secret (shown once):</div>
             <div className="break-all select-all mt-1">{createdWebhookSecret}</div>
           </div>
         )}
-        <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded">
+        <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded-lg">
           {webhooks.length === 0 ? (
             <div className="p-3 text-[var(--color-grey)]">No outgoing webhooks registered.</div>
           ) : (
@@ -196,7 +196,7 @@ export function DeveloperSettingsPanel() {
       </div>
 
       {/* Data Export */}
-      <div className="border border-[var(--color-border)] rounded p-4 bg-[var(--color-bg)] space-y-2">
+      <div className="border border-[var(--color-border)] rounded-lg p-4 bg-[var(--color-bg)] space-y-2">
         <div className="font-semibold text-sm flex items-center gap-2">
           <Download size={15} />
           <span>Audited CSV Export</span>
@@ -208,7 +208,7 @@ export function DeveloperSettingsPanel() {
               type="button"
               onClick={() => exportMutation.mutate(ent)}
               disabled={exportMutation.isPending}
-              className="px-3 py-1.5 border border-[var(--color-border)] rounded hover:border-[var(--color-ink)]"
+              className="px-3 py-1.5 border border-[var(--color-border)] rounded-lg hover:border-[var(--color-ink)]"
             >
               Export {ent}.csv
             </button>

@@ -48,6 +48,12 @@
     color: var(--color-bg);
   }
 
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    border-radius: 0.625rem;
+  }
+
   /* Minimal scrollbar – grey only */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }

@@ -127,6 +127,15 @@ async def telegram_webhook(
                 except ValueError as err:
                     action_taken = f"bind_failed: {err}"
             else:
+                if chat_id:
+                    try:
+                        await svc.bot.send_message(
+                            chat_id,
+                            "Assalomu alaykum! Dispatchly haydovchi botiga xush kelibsiz.\n"
+                            "Hisobingizni ulash uchun dispetcheringiz yuborgan maxsus havola (/start <token>) orqali kiring.",
+                        )
+                    except Exception:
+                        pass
                 action_taken = "start_without_token"
 
         elif text in ("/stop", "/delete_my_data") and user_id:

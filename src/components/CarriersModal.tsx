@@ -146,7 +146,7 @@ export function CarriersModal({ isOpen, onClose }: Props) {
                       <button
                         type="button"
                         onClick={() => setVaultCarrier({ id: c.id, name: c.legal_name })}
-                        className="px-2 py-1 rounded border border-[var(--color-border)] text-[11px] text-[var(--color-ink)] hover:border-[var(--color-ink)] flex items-center gap-1"
+                        className="px-2 py-1 rounded-lg border border-[var(--color-border)] text-[11px] text-[var(--color-ink)] hover:border-[var(--color-ink)] flex items-center gap-1"
                       >
                         <ShieldCheck size={12} /> Vault
                       </button>

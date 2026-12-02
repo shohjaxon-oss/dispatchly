@@ -66,15 +66,15 @@ export function LoginPage({ onLogin, darkMode, onToggleDarkMode }: Props) {
           </p>
 
           <div
-            data-testid="auth-not-connected"
+            data-testid="auth-live-status"
             className="mt-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-sub)] p-4 space-y-2"
           >
             <div className="flex items-center gap-2 text-[var(--color-ink)] font-bold text-xs">
               <Lock size={14} aria-hidden="true" />
-              <span>Sign-in not connected yet</span>
+              <span>Live Workspace Authentication</span>
             </div>
             <p className="text-[11px] text-[var(--color-grey)] leading-relaxed">
-              Step 02–03 FastAPI backend on localhost:8000. Connect your server to authenticate live.
+              Sign in or register your dispatch organization to access loads, FMCSA verification, invoicing, and driver workflows.
             </p>
           </div>
 

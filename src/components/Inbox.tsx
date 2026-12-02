@@ -29,13 +29,13 @@ export function Inbox({ loads, selectedId, onSelect, onOpenNewModal, t }: Props)
       <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wide text-ink">{t.inbox}</span>
-          <span className="rounded border border-line bg-surface px-1.5 py-0.5 font-normal text-xs font-bold text-text-2 tabular-nums">
+          <span className="rounded-lg border border-line bg-surface px-1.5 py-0.5 font-normal text-xs font-bold text-text-2 tabular-nums">
             {loads.length}
           </span>
         </div>
         <button
           onClick={onOpenNewModal}
-          className="flex items-center gap-1 rounded bg-ink px-2.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
+          className="flex items-center gap-1 rounded-lg bg-ink px-2.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
         >
           <Plus size={13} />
           {t.addNewLoad}
@@ -46,28 +46,28 @@ export function Inbox({ loads, selectedId, onSelect, onOpenNewModal, t }: Props)
       <div className="flex border-b border-line bg-surface p-1 text-[11px] font-medium">
         <button
           onClick={() => setFilter('all')}
-          className={`flex-1 rounded py-2.5 transition-colors ${filter === 'all' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
+          className={`flex-1 rounded-lg py-2.5 transition-colors ${filter === 'all' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
             }`}
         >
           Hammasi ({loads.length})
         </button>
         <button
           onClick={() => setFilter('new')}
-          className={`flex-1 rounded py-2.5 transition-colors ${filter === 'new' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
+          className={`flex-1 rounded-lg py-2.5 transition-colors ${filter === 'new' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
             }`}
         >
           Yangi ({loads.filter((l) => l.status === 'new').length})
         </button>
         <button
           onClick={() => setFilter('transit')}
-          className={`flex-1 rounded py-2.5 transition-colors ${filter === 'transit' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
+          className={`flex-1 rounded-lg py-2.5 transition-colors ${filter === 'transit' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
             }`}
         >
           Yo'lda ({loads.filter((l) => l.status === 'in_transit' || l.status === 'assigned').length})
         </button>
         <button
           onClick={() => setFilter('problem')}
-          className={`flex-1 rounded py-2.5 transition-colors ${filter === 'problem' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
+          className={`flex-1 rounded-lg py-2.5 transition-colors ${filter === 'problem' ? 'bg-surface-card font-bold text-ink border border-line' : 'text-muted hover:text-ink'
             }`}
         >
           Xavf ({loads.filter((l) => l.status === 'problem' || l.needs_review || l.broker?.risk_flag === 'red').length})
@@ -114,7 +114,7 @@ export function Inbox({ loads, selectedId, onSelect, onOpenNewModal, t }: Props)
                     <span className="font-normal text-[10px] text-muted">({l.broker.mc_number})</span>
                   )}
                   {isHighRisk && (
-                    <span className="inline-flex items-center gap-0.5 rounded border border-rose-500 bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-900">
+                    <span className="inline-flex items-center gap-0.5 rounded-lg border border-rose-500 bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-900">
                       <AlertTriangle size={10} aria-hidden="true" />
                       HIGH RISK
                     </span>
@@ -124,7 +124,7 @@ export function Inbox({ loads, selectedId, onSelect, onOpenNewModal, t }: Props)
                   <span className="font-normal text-[11px] text-muted">
                     {trustPct(l.confidence)}
                   </span>
-                  <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${statusBadgeClasses(l.status)}`}>
+                  <span className={`rounded-lg px-1.5 py-0.5 text-[10px] font-medium ${statusBadgeClasses(l.status)}`}>
                     {t.status[l.status]}
                   </span>
                 </div>

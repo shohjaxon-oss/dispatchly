@@ -45,6 +45,13 @@ export async function getMe(): Promise<UserOut> {
   return apiFetch<UserOut>('/v1/auth/me');
 }
 
+export async function inviteMember(email: string, role: 'owner' | 'supervisor' | 'dispatcher' | 'viewer'): Promise<{ message: string; invite_token?: string }> {
+  return apiFetch<{ message: string; invite_token?: string }>('/v1/auth/invite', {
+    method: 'POST',
+    body: JSON.stringify({ email, role }),
+  });
+}
+
 export function logout(): void {
   clearTokens();
 }

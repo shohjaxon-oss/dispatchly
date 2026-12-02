@@ -213,20 +213,20 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
       </div>
 
       {actionError && (
-        <div className="rounded border border-rose-500/30 bg-rose-500/10 p-2 text-[11px] text-rose-600">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2 text-[11px] text-rose-600">
           {actionError}
         </div>
       )}
 
       {/* Carrier & Lane */}
-      <div className="rounded border border-line bg-surface p-3 text-xs">
+      <div className="rounded-lg border border-line bg-surface p-3 text-xs">
         <div className="font-medium text-ink">{load.carrier?.name ?? 'Carrier unassigned'}</div>
         <div className="mt-0.5 text-muted">{lane(load)}</div>
       </div>
 
       {/* Driver Card & Assignment */}
       {driver ? (
-        <div className="space-y-3 rounded border border-line bg-surface p-3.5 text-xs">
+        <div className="space-y-3 rounded-lg border border-line bg-surface p-3.5 text-xs">
           <div className="flex items-start justify-between">
             <div>
               <div className="font-bold text-ink">{driver.name}</div>
@@ -240,15 +240,15 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
               {loadingChannel ? (
                 <span className="text-[11px] text-muted">Checking bot status...</span>
               ) : channel && channel.status === 'active' ? (
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
                   <ShieldCheck size={12} /> Telegram Active
                 </span>
               ) : channel && channel.status === 'pending_consent' ? (
-                <span className="inline-flex items-center gap-1 rounded bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600">
                   <Clock size={12} /> Pending Consent
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded bg-muted/10 px-2 py-0.5 text-[11px] font-semibold text-muted">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-muted/10 px-2 py-0.5 text-[11px] font-semibold text-muted">
                   Unlinked
                 </span>
               )}
@@ -262,24 +262,24 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                 <button
                   onClick={handleGenerateLink}
                   disabled={generatingToken}
-                  className="flex w-full items-center justify-center gap-1.5 rounded bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
                 >
                   <LinkIcon size={12} />
                   {generatingToken ? 'Generating...' : 'Link Driver Telegram Bot'}
                 </button>
                 {linkTokenUrl && (
-                  <div className="rounded border border-line bg-surface-card p-2 text-[11px]">
+                  <div className="rounded-lg border border-line bg-surface-card p-2 text-[11px]">
                     <div className="mb-1 text-muted">Send this one-time link to driver (valid 48h):</div>
                     <div className="flex items-center gap-1">
                       <input
                         type="text"
                         readOnly
                         value={linkTokenUrl}
-                        className="flex-1 truncate rounded border border-line bg-surface px-1.5 py-1 text-[10px] text-ink"
+                        className="flex-1 truncate rounded-lg border border-line bg-surface px-1.5 py-1 text-[10px] text-ink"
                       />
                       <button
                         onClick={copyDeepLink}
-                        className="flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface-hover"
+                        className="flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface-hover"
                       >
                         {copiedLink ? <Check size={11} /> : <Copy size={11} />}
                         {copiedLink ? 'Copied' : 'Copy'}
@@ -324,13 +324,13 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
           </div>
         </div>
       ) : (
-        <div className="space-y-2 rounded border border-dashed border-line-dark p-3.5 text-xs">
+        <div className="space-y-2 rounded-lg border border-dashed border-line-dark p-3.5 text-xs">
           <div className="font-medium text-muted">{t.noDriver}</div>
           <div className="flex gap-2">
             <select
               value={selectedDriverId}
               onChange={(e) => setSelectedDriverId(e.target.value)}
-              className="flex-1 rounded border border-line bg-surface px-2.5 py-2 text-xs text-ink outline-none"
+              className="flex-1 rounded-lg border border-line bg-surface px-2.5 py-2 text-xs text-ink outline-none"
             >
               <option value="">Select driver...</option>
               {drivers.map((d) => (
@@ -344,7 +344,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                 if (selectedDriverId) onDriverAssigned(selectedDriverId);
               }}
               disabled={!selectedDriverId}
-              className="flex items-center gap-1 rounded bg-ink px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg bg-ink px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-40"
             >
               <UserCheck size={13} />
               {t.assignLoad}
@@ -355,25 +355,25 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
 
       {/* Broker Check-Call Draft (Truthful & Verified) */}
       {load.broker_check_call_draft && (
-        <div className="rounded border border-line bg-surface p-3.5 text-xs">
+        <div className="rounded-lg border border-line bg-surface p-3.5 text-xs">
           <div className="mb-2 flex items-center justify-between">
             <span className="font-bold uppercase tracking-wide text-ink">{t.brokerUpdateDraft}</span>
             <button
               onClick={copyBrokerCheckCall}
-              className="flex items-center gap-1 rounded border border-line bg-surface-card px-2 py-1 font-medium text-ink transition-colors hover:bg-surface-hover"
+              className="flex items-center gap-1 rounded-lg border border-line bg-surface-card px-2 py-1 font-medium text-ink transition-colors hover:bg-surface-hover"
             >
               {copiedCheckCall ? <Check size={12} /> : <Copy size={12} />}
               {copiedCheckCall ? t.copied : t.copyUpdate}
             </button>
           </div>
-          <div className="whitespace-pre-wrap rounded border border-line bg-surface-card p-2.5 font-normal text-[11px] text-text-2">
+          <div className="whitespace-pre-wrap rounded-lg border border-line bg-surface-card p-2.5 font-normal text-[11px] text-text-2">
             {load.broker_check_call_draft}
           </div>
         </div>
       )}
 
       {/* Load Documents & Invoicing Guard Section */}
-      <div className="rounded border border-line bg-surface p-3.5 text-xs">
+      <div className="rounded-lg border border-line bg-surface p-3.5 text-xs">
         <div className="mb-2 flex items-center justify-between">
           <span className="flex items-center gap-1 font-bold uppercase tracking-wide text-ink">
             <FileCheck size={13} /> Verified Documents
@@ -385,7 +385,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
 
         {/* State Machine Guard Banner */}
         <div
-          className={`mb-3 rounded border p-2 text-[11px] ${
+          className={`mb-3 rounded-lg border p-2 text-[11px] ${
             hasConfirmedBol && hasConfirmedPod
               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
               : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
@@ -413,7 +413,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center justify-between rounded border border-line bg-surface-card p-2 text-[11px]"
+                className="flex items-center justify-between rounded-lg border border-line bg-surface-card p-2 text-[11px]"
               >
                 <div>
                   <div className="flex items-center gap-1.5 font-semibold text-ink">
@@ -446,17 +446,17 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
                           placeholder="Rejection reason..."
-                          className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink"
+                          className="rounded-lg border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink"
                         />
                         <button
                           onClick={() => handleSubmitReject(doc.id)}
-                          className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] text-white hover:bg-rose-700"
+                          className="rounded-lg bg-rose-600 px-1.5 py-0.5 text-[10px] text-white hover:bg-rose-700"
                         >
                           Reject
                         </button>
                         <button
                           onClick={handleCancelReject}
-                          className="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted hover:bg-surface-hover"
+                          className="rounded-lg border border-line px-1.5 py-0.5 text-[10px] text-muted hover:bg-surface-hover"
                         >
                           Cancel
                         </button>
@@ -466,14 +466,14 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
                         <button
                           onClick={() => handleConfirmDoc(doc.id)}
                           title="Confirm Document"
-                          className="flex items-center gap-0.5 rounded bg-emerald-600 px-2 py-1 text-white hover:bg-emerald-700"
+                          className="flex items-center gap-0.5 rounded-lg bg-emerald-600 px-2 py-1 text-white hover:bg-emerald-700"
                         >
                           <CheckCircle2 size={12} /> Confirm
                         </button>
                         <button
                           onClick={() => handleStartReject(doc.id)}
                           title="Reject Document"
-                          className="flex items-center gap-0.5 rounded bg-rose-600 px-2 py-1 text-white hover:bg-rose-700"
+                          className="flex items-center gap-0.5 rounded-lg bg-rose-600 px-2 py-1 text-white hover:bg-rose-700"
                         >
                           <XCircle size={12} /> Reject
                         </button>
@@ -493,7 +493,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
             <select
               value={selectedDocType}
               onChange={(e) => setSelectedDocType(e.target.value as DocumentType)}
-              className="rounded border border-line bg-surface px-2 py-1 text-[11px] text-ink outline-none"
+              className="rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-ink outline-none"
             >
               <option value="bol">BOL</option>
               <option value="pod">POD</option>
@@ -502,7 +502,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
               <option value="scale_ticket">Scale Ticket</option>
               <option value="other">Other</option>
             </select>
-            <label className="flex cursor-pointer items-center gap-1 rounded bg-surface-card border border-line px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-surface-hover">
+            <label className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-card border border-line px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-surface-hover">
               <Upload size={12} /> Choose File
               <input type="file" onChange={handleFileUpload} className="hidden" />
             </label>
@@ -517,7 +517,7 @@ export function DriverPanel({ load, drivers, t, onDriverAssigned }: Props) {
           <span className="text-muted">{t.lastStatus}</span>
           <span className="font-medium text-ink">{load.last_driver_event_time || '—'}</span>
         </div>
-        <div className={`rounded px-2.5 py-2 text-center text-xs ${statusBadgeClasses(load.status)}`}>
+        <div className={`rounded-lg px-2.5 py-2 text-center text-xs ${statusBadgeClasses(load.status)}`}>
           {t.status[load.status]}
         </div>
         <div className="flex items-center justify-between">

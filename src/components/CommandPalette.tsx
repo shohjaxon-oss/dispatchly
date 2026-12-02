@@ -222,7 +222,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[var(--color-bg)] text-[var(--color-ink)] border border-[var(--color-grey)] rounded flex flex-col overflow-hidden"
+        className="w-full max-w-2xl bg-[var(--color-bg)] text-[var(--color-ink)] border border-[var(--color-grey)] rounded-lg flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
@@ -246,7 +246,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
               <X className="w-4 h-4" />
             </button>
           )}
-          <span className="text-[11px] font-normal text-[var(--color-grey)] border border-[var(--color-grey)] px-1.5 py-0.5 rounded">
+          <span className="text-[11px] font-normal text-[var(--color-grey)] border border-[var(--color-grey)] px-1.5 py-0.5 rounded-lg">
             ESC
           </span>
         </div>
@@ -279,7 +279,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                     key={action.id}
                     onClick={() => handleSelect(idx)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                    className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                         ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                         : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                       }`}
@@ -331,7 +331,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`load-${load.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                           }`}
@@ -372,7 +372,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`broker-${broker.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                           }`}
@@ -413,7 +413,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`carrier-${carrier.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                           }`}
@@ -454,7 +454,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`driver-${driver.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                           }`}
@@ -495,7 +495,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`message-${msg.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                           }`}
@@ -536,7 +536,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                         key={`document-${doc.id}`}
                         onClick={() => handleSelect(itemIdx)}
                         onMouseEnter={() => setSelectedIndex(itemIdx)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded ${isSelected
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors rounded-lg ${isSelected
                             ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                             : 'hover:bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
                           }`}

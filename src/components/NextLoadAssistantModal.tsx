@@ -53,7 +53,7 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-      <div className="w-full max-w-3xl bg-[var(--color-bg)] text-[var(--color-ink)] border border-[var(--color-border)] rounded overflow-hidden flex flex-col max-h-[88vh]">
+      <div className="w-full max-w-3xl bg-[var(--color-bg)] text-[var(--color-ink)] border border-[var(--color-border)] rounded-lg overflow-hidden flex flex-col max-h-[88vh]">
         <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
           <div className="font-semibold text-sm flex items-center gap-2">
             <Navigation size={16} />
@@ -66,7 +66,7 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
 
         <div className="p-4 overflow-y-auto space-y-4 text-xs">
           {/* Mandatory HOS Disclaimer */}
-          <div className="p-3 border border-[var(--color-border)] rounded bg-[var(--color-bg-sub)] flex items-start gap-2">
+          <div className="p-3 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg-sub)] flex items-start gap-2">
             <AlertTriangle size={15} className="shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold">HOS not evaluated</div>
@@ -80,7 +80,7 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
             <select
               value={driverId}
               onChange={(e) => setDriverId(e.target.value)}
-              className="sm:col-span-2 px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+              className="sm:col-span-2 px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
             >
               <option value="">Select driver (GPS / delivery stop)...</option>
               {(driversData?.items || []).map((d) => (
@@ -94,21 +94,21 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="Or city (e.g. Chicago)"
-              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
             />
             <input
               type="text"
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               placeholder="State (IL)"
-              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
             />
             <input
               type="number"
               value={manualHosHours}
               onChange={(e) => setManualHosHours(e.target.value)}
               placeholder="Manual HOS hrs"
-              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+              className="px-2.5 py-1.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
             />
           </div>
 
@@ -119,14 +119,14 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
                 type="number"
                 value={maxDeadhead}
                 onChange={(e) => setMaxDeadhead(e.target.value)}
-                className="w-20 px-2 py-1 border border-[var(--color-border)] rounded bg-[var(--color-bg)]"
+                className="w-20 px-2 py-1 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]"
               />
             </div>
             <button
               type="button"
               onClick={() => recommendMutation.mutate()}
               disabled={recommendMutation.isPending}
-              className="px-3.5 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
+              className="px-3.5 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] font-semibold"
             >
               {recommendMutation.isPending ? 'Ranking...' : 'Find & Rank Next Loads'}
             </button>
@@ -138,13 +138,13 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
                 Position source: {result.driver_position_source} • {result.hos_disclaimer}
               </div>
               {result.recommendations.length === 0 ? (
-                <div className="p-4 border border-[var(--color-border)] rounded text-center text-[var(--color-grey)]">
+                <div className="p-4 border border-[var(--color-border)] rounded-lg text-center text-[var(--color-grey)]">
                   No unassigned tenant loads found within deadhead/time window.
                 </div>
               ) : (
                 <div className="space-y-2">
                   {result.recommendations.map((rec) => (
-                    <div key={rec.load_id} className="p-3 border border-[var(--color-border)] rounded space-y-2">
+                    <div key={rec.load_id} className="p-3 border border-[var(--color-border)] rounded-lg space-y-2">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="font-semibold">
@@ -175,7 +175,7 @@ export function NextLoadAssistantModal({ isOpen, onClose }: Props) {
                           type="button"
                           onClick={() => draftMutation.mutate({ loadId: rec.load_id, drvId: driverId })}
                           disabled={draftMutation.isPending}
-                          className="px-2.5 py-1 border border-[var(--color-border)] rounded hover:border-[var(--color-ink)] inline-flex items-center gap-1"
+                          className="px-2.5 py-1 border border-[var(--color-border)] rounded-lg hover:border-[var(--color-ink)] inline-flex items-center gap-1"
                         >
                           <CheckCircle2 size={12} />
                           <span>Prepare Draft Assignment</span>

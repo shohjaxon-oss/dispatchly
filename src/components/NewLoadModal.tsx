@@ -113,7 +113,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
           </div>
           <button
             onClick={onClose}
-            className="flex items-center justify-center rounded px-2 py-2.5 text-muted transition-colors hover:bg-surface hover:text-ink"
+            className="flex items-center justify-center rounded-lg px-2 py-2.5 text-muted transition-colors hover:bg-surface hover:text-ink"
           >
             <X size={16} />
           </button>
@@ -132,7 +132,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
                       setInputMode(p.type);
                       setExtracted(null);
                     }}
-                    className="rounded border border-line bg-surface px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+                    className="rounded-lg border border-line bg-surface px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
                   >
                     {p.name}
                   </button>
@@ -144,7 +144,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
           <div className="flex items-center gap-2 border-b border-line pb-2">
             <button
               onClick={() => setInputMode('paste')}
-              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'paste'
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'paste'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface text-text-2 hover:bg-surface-hover'
                 }`}
@@ -157,7 +157,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
                 setInputMode('ocr');
                 setExtracted(null);
               }}
-              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'ocr'
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'ocr'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface text-text-2 hover:bg-surface-hover'
                 }`}
@@ -170,7 +170,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
                 setInputMode('voice');
                 setExtracted(null);
               }}
-              className={`flex items-center gap-1.5 rounded border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'voice'
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${inputMode === 'voice'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface text-text-2 hover:bg-surface-hover'
                 }`}
@@ -185,7 +185,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
             <select
               value={carrierId}
               onChange={(e) => setCarrierId(e.target.value)}
-              className="w-full rounded border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink"
             >
               {carriers.length === 0 && <option value="">No carriers configured yet</option>}
               {carriers.map((c) => (
@@ -202,27 +202,27 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder="Paste broker load text..."
-              className="w-full rounded border border-line bg-surface px-3 py-2.5 font-normal text-xs text-ink outline-none transition-colors focus:border-ink"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 font-normal text-xs text-ink outline-none transition-colors focus:border-ink"
             />
           </div>
 
           <button
             onClick={handleParse}
             disabled={!rawText.trim() || parsing}
-            className="flex w-full items-center justify-center gap-2 rounded bg-ink px-4 py-2.5 font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2.5 font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
           >
             {parsing ? <Sparkles size={14} className="opacity-60" /> : <Sparkles size={14} />}
             {parsing ? 'Extracting via AI...' : t.parseWithAi}
           </button>
 
           {parseError && (
-            <div className="rounded border border-line-dark bg-surface p-2.5 text-xs text-muted">
+            <div className="rounded-lg border border-line-dark bg-surface p-2.5 text-xs text-muted">
               {parseError}
             </div>
           )}
 
           {extracted && (
-            <div className="rounded border border-line bg-surface p-4">
+            <div className="rounded-lg border border-line bg-surface p-4">
               <div className="flex items-center justify-between border-b border-line pb-2.5">
                 <div className="font-semibold text-ink">
                   {extracted.origin_city && extracted.destination_city
@@ -231,7 +231,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
                 </div>
                 <div className="flex items-center gap-1.5 font-normal text-xs">
                   <span>{t.trust}:</span>
-                  <span className="rounded bg-ink px-2 py-0.5 font-bold text-white">
+                  <span className="rounded-lg bg-ink px-2 py-0.5 font-bold text-white">
                     {Math.round(extracted.confidence * 100)}%
                   </span>
                 </div>
@@ -263,7 +263,7 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
               </div>
 
               {extracted.needs_review && (
-                <div className="mt-3 flex items-center gap-2 rounded border border-line-dark bg-surface-card p-2 text-xs font-medium text-ink">
+                <div className="mt-3 flex items-center gap-2 rounded-lg border border-line-dark bg-surface-card p-2 text-xs font-medium text-ink">
                   <AlertTriangle size={14} />
                   {t.lowConfidence}
                 </div>
@@ -275,14 +275,14 @@ export function NewLoadModal({ isOpen, onClose, carriers, selectedCarrierId, t, 
         <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-2.5">
           <button
             onClick={onClose}
-            className="rounded border border-line bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+            className="rounded-lg border border-line bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
           >
             {t.close}
           </button>
           <button
             onClick={handleSave}
             disabled={!extracted || saving}
-            className="flex items-center gap-1.5 rounded bg-ink px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-ink px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
           >
             <CheckCircle2 size={13} />
             {saving ? 'Saving...' : 'Save Load'}

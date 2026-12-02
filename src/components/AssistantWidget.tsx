@@ -84,7 +84,7 @@ export function AssistantWidget({ onNavigate }: Props) {
   return (
     <div className="fixed bottom-6 right-6 z-40 select-none">
       {isOpen ? (
-        <div className="w-96 h-[30rem] rounded border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] flex flex-col overflow-hidden">
+        <div className="w-96 h-[30rem] rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
             <div>
               <div className="text-xs font-bold">Dispatchly Grounded Assistant</div>
@@ -106,7 +106,7 @@ export function AssistantWidget({ onNavigate }: Props) {
             {turns.map((turn, idx) => (
               <div
                 key={turn.id}
-                className={`p-2.5 rounded border border-[var(--color-border)] space-y-1.5 ${
+                className={`p-2.5 rounded-lg border border-[var(--color-border)] space-y-1.5 ${
                   turn.sender === 'user'
                     ? 'ml-8 bg-[var(--color-ink)] text-[var(--color-bg)]'
                     : 'mr-4 bg-[var(--color-bg-sub)] text-[var(--color-ink)]'
@@ -128,7 +128,7 @@ export function AssistantWidget({ onNavigate }: Props) {
                         key={`${c.entity_type}-${c.entity_id}`}
                         type="button"
                         onClick={() => onNavigate && onNavigate(c.target_tab as NavTab)}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[var(--color-border)] text-[10px] hover:border-[var(--color-ink)]"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg border border-[var(--color-border)] text-[10px] hover:border-[var(--color-ink)]"
                       >
                         <Link2 size={10} />
                         <span>{c.label}</span>
@@ -173,12 +173,12 @@ export function AssistantWidget({ onNavigate }: Props) {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Ask about loads, drivers, brokers..."
-              className="flex-1 text-xs px-3 py-1.5 rounded border border-[var(--color-border)] bg-[var(--color-bg)] outline-none"
+              className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] outline-none"
             />
             <button
               type="submit"
               disabled={sending || !inputText.trim()}
-              className="px-3 py-1.5 rounded bg-[var(--color-ink)] text-[var(--color-bg)] disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-bg)] disabled:opacity-40"
               aria-label="Send message"
             >
               <Send size={13} />

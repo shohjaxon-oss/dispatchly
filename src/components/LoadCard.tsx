@@ -166,7 +166,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
   const statusBadge = () => {
     if (!fmcsa) {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold uppercase text-slate-700">
+        <span className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold uppercase text-slate-700">
           <AlertTriangle size={12} aria-hidden="true" />
           UNVERIFIED
         </span>
@@ -174,7 +174,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
     }
     if (fmcsa.verification_status === 'verified') {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold uppercase text-emerald-900">
+        <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold uppercase text-emerald-900">
           <CheckCircle2 size={12} aria-hidden="true" />
           VERIFIED BROKER
         </span>
@@ -182,7 +182,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
     }
     if (fmcsa.verification_status === 'warning') {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
+        <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
           <AlertTriangle size={12} aria-hidden="true" />
           COMPLIANCE WARNING
         </span>
@@ -190,14 +190,14 @@ export function LoadCard({ load, t, onApprove }: Props) {
     }
     if (fmcsa.verification_status === 'dnu') {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-rose-500 bg-rose-50 px-2.5 py-1 text-xs font-bold uppercase text-rose-900">
+        <span className="inline-flex items-center gap-1 rounded-lg border border-rose-500 bg-rose-50 px-2.5 py-1 text-xs font-bold uppercase text-rose-900">
           <ShieldAlert size={12} aria-hidden="true" />
           DO NOT USE (DNU)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
+      <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase text-amber-900">
         <AlertTriangle size={12} aria-hidden="true" />
         UNKNOWN STATUS
       </span>
@@ -225,7 +225,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
           </div>
         </div>
 
-        <div className="rounded border border-line bg-surface px-3 py-2 text-right">
+        <div className="rounded-lg border border-line bg-surface px-3 py-2 text-right">
           <div className="font-normal text-xl font-bold tabular-nums text-ink">
             {trustPct(load.confidence)}
           </div>
@@ -234,13 +234,13 @@ export function LoadCard({ load, t, onApprove }: Props) {
       </div>
 
       {lowTrust && (
-        <div className="flex items-center gap-2.5 rounded border border-amber-400 bg-amber-50 p-3 text-xs font-medium text-amber-950">
+        <div className="flex items-center gap-2.5 rounded-lg border border-amber-400 bg-amber-50 p-3 text-xs font-medium text-amber-950">
           <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
           <span>{t.lowConfidence}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 rounded border border-line bg-surface p-3.5 text-sm md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-lg border border-line bg-surface p-3.5 text-sm md:grid-cols-4">
         <div>
           <div className="text-xs text-muted">{t.pickup}</div>
           <div className="font-normal font-medium text-ink">{load.pickup_window || '—'}</div>
@@ -270,7 +270,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
       </div>
 
       {profit && (
-        <div className="rounded border border-line bg-surface p-4">
+        <div className="rounded-lg border border-line bg-surface p-4">
           <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink">
               <DollarSign size={14} />
@@ -295,7 +295,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
                   type="number"
                   value={deadhead}
                   onChange={(e) => setDeadhead(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  className="w-16 rounded border border-line bg-surface-card px-2 py-2.5 font-normal text-xs text-ink outline-none"
+                  className="w-16 rounded-lg border border-line bg-surface-card px-2 py-2.5 font-normal text-xs text-ink outline-none"
                 />
                 <span className="text-muted">{t.miles}</span>
               </div>
@@ -336,7 +336,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
         </div>
       )}
 
-      <div className="rounded border border-line bg-surface p-4">
+      <div className="rounded-lg border border-line bg-surface p-4">
         <div className="flex items-center justify-between border-b border-line pb-2.5">
           <div className="flex items-center gap-2">
             <ShieldCheck size={15} className="text-ink" />
@@ -351,7 +351,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
                 type="button"
                 onClick={handleVerifyBroker}
                 disabled={verifyingBroker}
-                className="flex items-center gap-1 rounded border border-line bg-surface-card px-2 py-1 text-[11px] font-medium text-muted hover:text-ink disabled:opacity-50"
+                className="flex items-center gap-1 rounded-lg border border-line bg-surface-card px-2 py-1 text-[11px] font-medium text-muted hover:text-ink disabled:opacity-50"
                 title="Query official FMCSA registry"
               >
                 <RefreshCw size={11} className={verifyingBroker ? 'opacity-50' : ''} />
@@ -390,7 +390,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
         </div>
 
         {fmcsa?.signals && fmcsa.signals.length > 0 && (
-          <div className="mt-3 space-y-1.5 rounded border border-amber-300 bg-amber-50/50 p-2.5 text-xs text-amber-950">
+          <div className="mt-3 space-y-1.5 rounded-lg border border-amber-300 bg-amber-50/50 p-2.5 text-xs text-amber-950">
             <div className="font-bold uppercase text-[10px] tracking-wide text-amber-900">Compliance Signals</div>
             {fmcsa.signals.map((sig) => (
               <div key={sig.id} className="flex items-start gap-1.5">
@@ -404,7 +404,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
         )}
       </div>
 
-      <div className="rounded border border-line bg-surface p-4">
+      <div className="rounded-lg border border-line bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink">
             <Edit2 size={13} />
@@ -420,7 +420,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
                   `Regarding ${load.origin_city}, ${load.origin_state} to ${load.destination_city}, ${load.destination_state}.`,
                 );
               }}
-              className={`rounded border px-2.5 py-2.5 text-xs font-medium transition-colors ${draftTab === 'counter'
+              className={`rounded-lg border px-2.5 py-2.5 text-xs font-medium transition-colors ${draftTab === 'counter'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface-card text-text-2 hover:bg-surface-hover'
                 }`}
@@ -435,7 +435,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
                   `Accepting load ${load.origin_city}, ${load.origin_state} to ${load.destination_city}, ${load.destination_state}.`,
                 );
               }}
-              className={`rounded border px-2.5 py-2.5 text-xs font-medium transition-colors ${draftTab === 'accept'
+              className={`rounded-lg border px-2.5 py-2.5 text-xs font-medium transition-colors ${draftTab === 'accept'
                   ? 'border-ink bg-ink text-white'
                   : 'border-line bg-surface-card text-text-2 hover:bg-surface-hover'
                 }`}
@@ -444,7 +444,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
             </button>
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1 rounded border border-line bg-surface-card px-2.5 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+              className="flex items-center gap-1 rounded-lg border border-line bg-surface-card px-2.5 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
               {copied ? t.copied : t.copyUpdate}
@@ -461,7 +461,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
               setIsEditingDraft(true);
               setCopied(false);
             }}
-            className="w-full rounded border border-line bg-surface-card px-3 py-2.5 font-normal text-xs text-ink outline-none transition-colors focus:border-ink"
+            className="w-full rounded-lg border border-line bg-surface-card px-3 py-2.5 font-normal text-xs text-ink outline-none transition-colors focus:border-ink"
           />
         </div>
 
@@ -473,7 +473,7 @@ export function LoadCard({ load, t, onApprove }: Props) {
           <button
             onClick={handleApprove}
             disabled={sending}
-            className="flex items-center gap-2 rounded bg-ink px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 disabled:opacity-50"
           >
             {sentSuccess ? <CheckCircle2 size={14} /> : <Send size={14} />}
             {sentSuccess ? t.approved : sending ? 'Sending...' : t.approveSend}

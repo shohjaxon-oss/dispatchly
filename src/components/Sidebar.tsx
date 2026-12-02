@@ -148,13 +148,13 @@ export function Sidebar({
               <button
                 onClick={onOpenSearch}
                 title="Global Search (⌘K / Ctrl+K)"
-                className="w-full flex items-center gap-2 px-3 py-2 mb-3 rounded border border-[var(--color-border)] text-xs text-[var(--color-grey)] hover:text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 mb-3 rounded-lg border border-[var(--color-border)] text-xs text-[var(--color-grey)] hover:text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
               >
                 <Search size={14} className="flex-shrink-0" />
                 {!collapsed && (
                   <div className="flex-1 flex items-center justify-between">
                     <span>Search...</span>
-                    <kbd className="font-normal text-[10px] border border-[var(--color-border)] px-1 rounded">⌘K</kbd>
+                    <kbd className="font-normal text-[10px] border border-[var(--color-border)] px-1 rounded-lg">⌘K</kbd>
                   </div>
                 )}
               </button>
@@ -230,7 +230,7 @@ export function Sidebar({
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[var(--color-grey)]">Workspace</span>
                 <span className="font-semibold text-[var(--color-grey)] text-[11px]">
-                  {IS_DEMO_MODE ? 'DEMO' : 'Not connected'}
+                  {IS_DEMO_MODE ? 'DEMO' : 'LIVE'}
                 </span>
               </div>
               <button
@@ -254,7 +254,7 @@ export function Sidebar({
                     <button
                       onClick={() => markAllMutation.mutate()}
                       disabled={markAllMutation.isPending}
-                      className="p-1 text-[var(--color-grey)] hover:text-[var(--color-ink)] rounded transition-colors text-[10px] font-semibold flex items-center gap-1"
+                      className="p-1 text-[var(--color-grey)] hover:text-[var(--color-ink)] rounded-lg transition-colors text-[10px] font-semibold flex items-center gap-1"
                       title="Mark all as read"
                     >
                       <CheckCheck size={12} /> Read all
@@ -265,7 +265,7 @@ export function Sidebar({
                       setShowNotifications(false);
                       setIsPreferencesOpen(true);
                     }}
-                    className="p-1 text-[var(--color-grey)] hover:text-[var(--color-ink)] rounded transition-colors"
+                    className="p-1 text-[var(--color-grey)] hover:text-[var(--color-ink)] rounded-lg transition-colors"
                     title="Notification preferences"
                   >
                     <Sliders size={13} />

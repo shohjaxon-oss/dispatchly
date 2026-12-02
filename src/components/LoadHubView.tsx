@@ -157,7 +157,7 @@ export function LoadHubView() {
 
           <button
             onClick={() => setIsNextLoadOpen(true)}
-            className="px-3 py-1.5 rounded border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] text-xs font-semibold flex items-center gap-1.5 hover:border-[var(--color-ink)]"
+            className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] text-xs font-semibold flex items-center gap-1.5 hover:border-[var(--color-ink)]"
           >
             <Navigation size={14} /> Next Load
           </button>

@@ -270,13 +270,13 @@ export function LoadDetailDrawer({ load, onClose }: Props) {
                         reason: problemReason,
                       })
                     }
-                    className="px-3 py-1 rounded-md bg-red-600 text-white text-xs font-semibold"
+                    className="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold"
                   >
                     Confirm Problem
                   </button>
                   <button
                     onClick={() => setIsProblemModalOpen(false)}
-                    className="px-3 py-1 rounded-md text-xs text-slate-500"
+                    className="px-3 py-1 rounded-lg text-xs text-slate-500"
                   >
                     Dismiss
                   </button>

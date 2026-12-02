@@ -60,7 +60,7 @@ export function SidebarNavSkeleton() {
     <div className="space-y-1 px-3 pt-3">
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="flex items-center gap-3 rounded-lg px-3 py-2">
-          <Skeleton className="h-4 w-4 rounded" />
+          <Skeleton className="h-4 w-4 rounded-lg" />
           <Skeleton className="h-3 w-28" />
         </div>
       ))}
